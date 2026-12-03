@@ -78,6 +78,8 @@ DOORSTORIES = [
     ),
 ]
 
+# Centre x/y, offset to each wall's centre, width and height.
+# Each pair creates side alcoves while leaving the middle passage open.
 PARTITIONS = [
     (10880, 11395, 585, 210, 62, 64),
     (10880, 10050, 720, 235, 64, 66),

@@ -18,26 +18,28 @@ REQUIRED = (
     "Harp Fragment",
     "Violin Fragment",
 )
+
 PAGES = [
     (
-        "Before the mist",
-        "Once, six songs kept the dark from the roads.",
-        "Even the smallest town knew its part.",
+        "Before The Mist",
+        "There existed 6 Epigones of Fate, each chosen by a distant Deity.",
+        "They brought peace to all of Venturia, in an era of War",
     ),
     (
-        "The altar",
-        "At the high altar, the six became one.",
+        "At The Altar",
+        "At The Altar, the six became one, alerting the being from Nothing.",
         "Something beyond the stars bent down to listen.",
     ),
     (
-        "The breaking",
-        "When the players quarrelled, the chord broke.",
-        "Six kept a fragment. The Keeper hid the plans.",
+        "The Breaking",
+        "When the epigones quarrelled, the strings of fate snapped and ", 
+        "their unity collapsed alongside the glorious Citidel .",
+        "Six epigones kept a fragment, and the Keeper hid the blueprints",
     ),
     (
-        "The traveller",
-        "The old song waits at Lantern Shelter.",
-        "Bring the six fragments and the Keeper's plans.",
+        "The Traveller",
+        "The old song awaits them at Lantern Shelter.",
+        "Bring unity upon the crumbled Citidel, Venturia.",
     ),
 ]
 LESSONS = [
@@ -103,24 +105,32 @@ LOREPOINTS = [
 
 
 def Playprologue(display, screen, frame):
-
     images = [Storypicture(index) for index in range(len(PAGES))]
     font = pg.font.SysFont("consolas", 25, bold=True)
     small = pg.font.SysFont("consolas", 17)
     clock = pg.time.Clock()
     page = 0
     visible = 0.0
-    panel = pg.Rect(139, 518, 922, 164)
+    panel = pg.Rect(80, 450, 1040, 230)
+    padding_x = 32
+    padding_y = 24
+    line_height = 40
+    max_visible_lines = max(
+        1, (panel.height - padding_y * 2) // line_height
+    )
     while page < len(PAGES):
+        lines = PAGES[page][1:]
+        length = sum(len(line) for line in lines)
         dt = clock.tick(60) / 1000
-        _, first, second = PAGES[page]
-        length = len(first) + len(second)
         visible = min(length, visible + dt * 47)
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return False
             if event.type == pg.VIDEORESIZE:
-                scale = min(event.w / screen.get_width(), event.h / screen.get_height())
+                scale = min(
+                    event.w / screen.get_width(),
+                    event.h / screen.get_height(),
+                )
                 frame.size = (
                     round(screen.get_width() * scale),
                     round(screen.get_height() * scale),
@@ -138,24 +148,40 @@ def Playprologue(display, screen, frame):
                         break
         if page >= len(PAGES):
             break
-        _, first, second = PAGES[page]
-        length = len(first) + len(second)
+        lines = PAGES[page][1:]
+        length = sum(len(line) for line in lines)
+        remaining = int(visible)
+        revealed_lines = []
+        for line in lines:
+            if remaining >= len(line):
+                revealed_lines.append(line)
+                remaining -= len(line)
+            else:
+                if remaining > 0:
+                    revealed_lines.append(line[:remaining])
+                break
+        displayed_lines = revealed_lines[-max_visible_lines:]
         screen.fill((7, 5, 9))
         screen.blit(images[page], (384, 60))
         pg.draw.rect(screen, (224, 211, 196), panel, 3)
-        count = int(visible)
-        for index, line in enumerate(
-            (first[:count], second[: max(0, count - len(first))])
-        ):
+        for index, line in enumerate(displayed_lines):
             text = font.render(line, False, (238, 225, 208))
-            screen.blit(text, (panel.x + 32, panel.y + 31 + index * 48))
+            screen.blit(
+                text,
+                (
+                    panel.x + padding_x,
+                    panel.y + padding_y + index * line_height,
+                ),
+            )
         if visible >= length:
             x, y = panel.right - 25, panel.bottom - 21
             pg.draw.polygon(
-                screen, (240, 184, 92), [(x - 6, y - 3), (x + 6, y - 3), (x, y + 5)]
+                screen,
+                (240, 184, 92),
+                [(x - 6, y - 3), (x + 6, y - 3), (x, y + 5)],
             )
         hint = small.render(
-            f"{page+1}/{len(PAGES)}   SPACE / CONTINUE     ESC / SKIP",
+            f"{page + 1}/{len(PAGES)}   SPACE / CONTINUE     ESC / SKIP",
             False,
             (147, 123, 113),
         )
