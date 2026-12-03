@@ -13,7 +13,10 @@ def Colourrobe(body, robe):
             red, green, blue, alpha = body.get_at((x, y))
             if alpha and blue > red + 6 and red > green + 5:
                 strength = (red + green + blue) / 385
-                body.set_at((x, y), (*[min(255, round(channel*strength)) for channel in robe], alpha))
+                body.set_at(
+                    (x, y),
+                    (*[min(255, round(channel * strength)) for channel in robe], alpha),
+                )
     return body
 
 
@@ -28,7 +31,13 @@ class RogueArt:
         self.Softsteps = []
         self.attacks = []
         self.Returncuts = []
-        folder = Path(__file__).resolve().parent / "Images" / "Characters" / "Rogue" / "Directional"
+        folder = (
+            Path(__file__).resolve().parent
+            / "Images"
+            / "Characters"
+            / "Rogue"
+            / "Directional"
+        )
         for i, (dx, dy) in enumerate(DIRECTIONS):
             body = pg.image.load(folder / f"Rogue_{i}.png").convert_alpha()
             if robe:
@@ -36,8 +45,8 @@ class RogueArt:
             if character == "Female" and dy >= 0:
                 center = body.get_width() // 2
                 y = body.get_height() - 12
-                pg.draw.rect(body, (220, 171, 130), (center-1, y, 2, 2))
-                pg.draw.rect(body, (156, 108, 144), (center-2, y+2, 4, 2))
+                pg.draw.rect(body, (220, 171, 130), (center - 1, y, 2, 2))
+                pg.draw.rect(body, (156, 108, 144), (center - 2, y + 2, 4, 2))
             self.bodies.append(body)
             steps = []
             for level in range(5):
@@ -50,7 +59,13 @@ class RogueArt:
                 steps.append(frames)
             self.Softsteps.append(steps)
             idle = steps[0][0]
-            self.breathing.append([idle, self.Makepose(body, dx, dy, 0, 1, lean=False), self.Makepose(body, dx, dy, 0, 2, lean=False)])
+            self.breathing.append(
+                [
+                    idle,
+                    self.Makepose(body, dx, dy, 0, 1, lean=False),
+                    self.Makepose(body, dx, dy, 0, 2, lean=False),
+                ]
+            )
             frames = steps[4]
             crouch = self.Makepose(body, dx, dy, 0, 3)
             glide = self.Makepose(body, dx, dy, 2, 1)
@@ -71,21 +86,31 @@ class RogueArt:
         self.weapon = name
         for index, (dx, dy) in enumerate(DIRECTIONS):
             body = self.bodies[index]
-            self.attacks[index] = [self.Makeattack(body, dx, dy, frame / 23, 1) for frame in range(24)]
-            self.Returncuts[index] = [self.Makeattack(body, dx, dy, frame / 23, -1) for frame in range(24)]
+            self.attacks[index] = [
+                self.Makeattack(body, dx, dy, frame / 23, 1) for frame in range(24)
+            ]
+            self.Returncuts[index] = [
+                self.Makeattack(body, dx, dy, frame / 23, -1) for frame in range(24)
+            ]
 
     def Heldgear(self, frame, facing, weapon, shield, blocking=False):
 
         forward = pg.Vector2(DIRECTIONS[facing]).normalize()
         side = forward.rotate(90)
-        center = pg.Vector2(frame.get_width() / 2, frame.get_height() / 2 + (15 if weapon else -13))
+        center = pg.Vector2(
+            frame.get_width() / 2, frame.get_height() / 2 + (15 if weapon else -13)
+        )
         main = pg.Surface(frame.get_size(), pg.SRCALPHA)
         offhand = pg.Surface(frame.get_size(), pg.SRCALPHA)
         if weapon:
             grip = center + side * 15 + forward * 3
             Drawhand(main, grip, forward, weapon, 1.45)
         if shield:
-            grip = center - side * (12 if blocking else 16) + forward * (13 if blocking else 1)
+            grip = (
+                center
+                - side * (12 if blocking else 16)
+                + forward * (13 if blocking else 1)
+            )
             Drawhand(offhand, grip, forward, shield, 1.28)
         result = pg.Surface(frame.get_size(), pg.SRCALPHA)
         Mainbehind = forward.y < 0 or (forward.y == 0 and forward.x < 0)
@@ -117,7 +142,11 @@ class RogueArt:
                 Stepy = (stride * side) // 2
             else:
                 Stepy = abs(stride) // 2
-            sprite.blit(body, (x + left + Stepx, y + Feety - 2 + Stepy), (left, Feety - 2, width, 8))
+            sprite.blit(
+                body,
+                (x + left + Stepx, y + Feety - 2 + Stepy),
+                (left, Feety - 2, width, 8),
+            )
         sprite.blit(top, (x + (dx if crouch and lean else 0), y + crouch))
         return pg.transform.scale(sprite, (96, 96))
 
@@ -140,7 +169,7 @@ class RogueArt:
             (0.42, 12, -2, -0.38, 70),
             (0.57, 15, 9, 0.95, 66),
             (0.75, 7, 5, 1.36, 43),
-            (1.00, 0, 0, 1.10, 22)
+            (1.00, 0, 0, 1.10, 22),
         ]
         for first, second in zip(poses, poses[1:]):
             if progress <= second[0]:
@@ -211,9 +240,15 @@ class RogueArt:
             tail = side * math.sin(angle) * 26
             outer.append(center + forward * length + tail)
             inner.append(center + forward * (length - width) + tail * (1 - width / 70))
-            edge.append(center + forward * (length - width * 0.42) + tail * (1 - width / 130))
-        pg.draw.polygon(frame, (117, 129, 175, round(190 * strength)), outer + inner[::-1])
-        pg.draw.polygon(frame, (225, 232, 245, round(245 * strength)), outer + edge[::-1])
+            edge.append(
+                center + forward * (length - width * 0.42) + tail * (1 - width / 130)
+            )
+        pg.draw.polygon(
+            frame, (117, 129, 175, round(190 * strength)), outer + inner[::-1]
+        )
+        pg.draw.polygon(
+            frame, (225, 232, 245, round(245 * strength)), outer + edge[::-1]
+        )
 
     def Drawweapon(self, frame, forward, progress, sweep):
 
@@ -231,7 +266,9 @@ class RogueArt:
         pg.draw.line(frame, (79, 58, 104), shoulder, hand, 4)
         direction = tip - hand
         if direction.length_squared():
-            Drawhand(frame, hand, direction, self.weapon, min(1, direction.length() / 24))
+            Drawhand(
+                frame, hand, direction, self.weapon, min(1, direction.length() / 24)
+            )
 
     def guard(self, screen, x, y, direction, progress):
 
@@ -242,12 +279,29 @@ class RogueArt:
         strength = max(0, 1 - progress)
         size = 0.65 + min(0.35, progress * 2)
         points = []
-        for forward, across in [(0, -13), (7, -8), (10, 0), (7, 8), (0, 13), (3, 4), (3, -4)]:
+        for forward, across in [
+            (0, -13),
+            (7, -8),
+            (10, 0),
+            (7, 8),
+            (0, 13),
+            (3, 4),
+            (3, -4),
+        ]:
             points.append(center + (direction * forward + side * across) * size)
         pg.draw.polygon(effect, (54, 67, 102, round(145 * strength)), points)
-        pg.draw.lines(effect, (188, 211, 232, round(245 * strength)), False, points[:5], 2)
+        pg.draw.lines(
+            effect, (188, 211, 232, round(245 * strength)), False, points[:5], 2
+        )
         for offset in (-1, 1):
-            point = center + side * offset * (12 + progress * 8) + direction * (6 + progress * 8)
-            pg.draw.rect(effect, (238, 232, 190, round(220 * strength)), (round(point.x), round(point.y), 2, 2))
+            point = (
+                center
+                + side * offset * (12 + progress * 8)
+                + direction * (6 + progress * 8)
+            )
+            pg.draw.rect(
+                effect,
+                (238, 232, 190, round(220 * strength)),
+                (round(point.x), round(point.y), 2, 2),
+            )
         screen.blit(pg.transform.scale(effect, (160, 160)), (x - 80, y - 80))
-

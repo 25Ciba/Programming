@@ -8,8 +8,8 @@ from Flute import FLUTEARENAX, FLUTEARENAY
 from Cello import CELLOARENAX, CELLOARENAY
 from Harp import HARPARENAX, HARPARENAY
 
-
 # Piano Ultra Boss
+
 
 class PianoNote(Projectile):
 
@@ -24,10 +24,20 @@ class PianoNote(Projectile):
         for distance, size in [(25, 3), (15, 5), (8, 6)]:
             px = round(x - self.direction.x * distance)
             py = round(y - self.direction.y * distance)
-            pg.draw.rect(self.screen, (70, 149, 189), (px - size // 2, py - size // 2, size, size))
+            pg.draw.rect(
+                self.screen,
+                (70, 149, 189),
+                (px - size // 2, py - size // 2, size, size),
+            )
         pg.draw.ellipse(self.screen, (89, 182, 211), (x - 9, y - 5, 16, 12))
         pg.draw.ellipse(self.screen, (214, 250, 251), (x - 6, y - 3, 11, 7))
-        pg.draw.lines(self.screen, (214, 250, 251), False, [(x + 4, y + 1), (x + 4, y - 12), (x + 11, y - 8)], 3)
+        pg.draw.lines(
+            self.screen,
+            (214, 250, 251),
+            False,
+            [(x + 4, y + 1), (x + 4, y - 12), (x + 11, y - 8)],
+            3,
+        )
 
 
 class PianoBoss(Enemy):
@@ -39,7 +49,14 @@ class PianoBoss(Enemy):
 
     def __init__(self, screen, player, Gamemap):
 
-        super().__init__(screen, self.instrument, player, Gamemap, f"{self.instrument} Ultra Boss", self.Homeposition)
+        super().__init__(
+            screen,
+            self.instrument,
+            player,
+            Gamemap,
+            f"{self.instrument} Ultra Boss",
+            self.Homeposition,
+        )
         self.pattern = 0
         self.chord = []
         self.lanes = []
@@ -72,7 +89,9 @@ class PianoBoss(Enemy):
         if self.Currenthp <= 0:
             self.Deathtime += dt
             return
-        if not self.Gamemap.Locationname(self.player.x, self.player.y).endswith(self.Arenaroom):
+        if not self.Gamemap.Locationname(self.player.x, self.player.y).endswith(
+            self.Arenaroom
+        ):
             self.engaged = False
             self.windup = 0
             self.Attackanimationtime = 0
@@ -87,7 +106,12 @@ class PianoBoss(Enemy):
         if not self.engaged:
             self.engaged = True
             self.recovery = 0.8
-        if self.instrument in ("Piano", "Flute", "Harp", "Violin") and self.Updateteleport(dt):
+        if self.instrument in (
+            "Piano",
+            "Flute",
+            "Harp",
+            "Violin",
+        ) and self.Updateteleport(dt):
             return
         self.Updateprojectiles(dt)
         self.Updatefloorattacks(dt)
@@ -123,9 +147,11 @@ class PianoBoss(Enemy):
     def Teleportanchor(self):
 
         anchors = [
-            (ARENAX - 570, ARENAY - 240), (ARENAX + 570, ARENAY - 240),
-            (ARENAX - 570, ARENAY + 250), (ARENAX + 570, ARENAY + 250),
-            (ARENAX, ARENAY + 320)
+            (ARENAX - 570, ARENAY - 240),
+            (ARENAX + 570, ARENAY - 240),
+            (ARENAX - 570, ARENAY + 250),
+            (ARENAX + 570, ARENAY + 250),
+            (ARENAX, ARENAY + 320),
         ]
         for step in range(len(anchors)):
             x, y = anchors[(step + self.Teleportindex * 2) % len(anchors)]
@@ -141,7 +167,10 @@ class PianoBoss(Enemy):
 
         thresholds = (0.75, 0.50, 0.25)
         if self.Teleporttime == 0:
-            if self.Teleportindex == len(thresholds) or self.Currenthp > self.Maxhp * thresholds[self.Teleportindex]:
+            if (
+                self.Teleportindex == len(thresholds)
+                or self.Currenthp > self.Maxhp * thresholds[self.Teleportindex]
+            ):
                 return False
             target = self.Teleportanchor()
             if target is None:
@@ -159,7 +188,13 @@ class PianoBoss(Enemy):
         self.Teleporttime = max(0, self.Teleporttime - dt)
         if previous > 0.50 >= self.Teleporttime:
             x, y = self.Teleporttarget
-            if not self.Canstep(x, y) or self.Bodyoverlap(self.player.x, self.player.y, self.player.size, x, y) > 0:
+            if (
+                not self.Canstep(x, y)
+                or self.Bodyoverlap(
+                    self.player.x, self.player.y, self.player.size, x, y
+                )
+                > 0
+            ):
                 target = self.Teleportanchor()
                 if target is None:
                     self.Teleporttime = 0
@@ -178,7 +213,13 @@ class PianoBoss(Enemy):
     def Startphrase(self):
 
         self.pattern = self.strikes % 5
-        self.Movename = ["Frozen Chord", "Black-Key Sweep", "Rising Arpeggio", "Echo Notes", "Glissando"][self.pattern]
+        self.Movename = [
+            "Frozen Chord",
+            "Black-Key Sweep",
+            "Rising Arpeggio",
+            "Echo Notes",
+            "Glissando",
+        ][self.pattern]
         self.Winduplength = [0.92, 0.86, 0.98, 0.76, 1.05][self.pattern]
         if self.Currenthp <= self.Maxhp / 2:
             self.Winduplength *= 0.82
@@ -191,7 +232,10 @@ class PianoBoss(Enemy):
         self.chord = [target + side * shift for shift in (-126, 0, 126)]
         # Alternate lanes, leaving a wide gap between each pair.
         center = round((target.x - ARENAX) / 160) * 160 + ARENAX
-        self.lanes = [pg.Rect(center + step * 320 - 49, ARENAY - 520, 110, 1040) for step in (-2, -1, 0, 1, 2)]
+        self.lanes = [
+            pg.Rect(center + step * 320 - 49, ARENAY - 520, 110, 1040)
+            for step in (-2, -1, 0, 1, 2)
+        ]
         if self.pattern == 3:
             self.chord = [target + side * shift for shift in (-145, 0, 145)]
         if self.pattern == 4:
@@ -208,17 +252,28 @@ class PianoBoss(Enemy):
         else:
             self.recovery = 1.0
         if self.pattern == 0:
-            if any(point.distance_to((self.player.x, self.player.y)) <= 110 + self.player.size for point in self.chord):
+            if any(
+                point.distance_to((self.player.x, self.player.y))
+                <= 110 + self.player.size
+                for point in self.chord
+            ):
                 self.player.Takedamage(self.attack)
         elif self.pattern == 1:
-            if any(lane.inflate(self.player.size * 2, self.player.size * 2).collidepoint(self.player.x, self.player.y) for lane in self.lanes):
+            if any(
+                lane.inflate(self.player.size * 2, self.player.size * 2).collidepoint(
+                    self.player.x, self.player.y
+                )
+                for lane in self.lanes
+            ):
                 self.player.Takedamage(self.attack + 7)
         elif self.pattern == 2:
             self.volley = [-30, -15, 0, 15, 30]
             self.Beattimer = 0
             self.recovery += 0.42
         elif self.pattern == 3:
-            self.echoes = [(point, 0.28 + index * 0.29) for index, point in enumerate(self.chord)]
+            self.echoes = [
+                (point, 0.28 + index * 0.29) for index, point in enumerate(self.chord)
+            ]
         else:
             self.wave = self.Wavey
             self.Wavehit = False
@@ -231,7 +286,10 @@ class PianoBoss(Enemy):
             if remaining > 0:
                 active.append((point, remaining))
             else:
-                if point.distance_to((self.player.x, self.player.y)) <= 68 + self.player.size:
+                if (
+                    point.distance_to((self.player.x, self.player.y))
+                    <= 68 + self.player.size
+                ):
                     self.player.Takedamage(self.attack - 9)
         self.echoes = active
         if self.wave is not None:
@@ -239,7 +297,12 @@ class PianoBoss(Enemy):
             self.wave += speed * dt
             Inwidth = abs(self.player.x - ARENAX) <= 720
             Ingap = abs(self.player.x - self.Wavegap) <= 95 - self.player.size
-            if Inwidth and not Ingap and not self.Wavehit and abs(self.player.y - self.wave) <= self.player.size + 15:
+            if (
+                Inwidth
+                and not Ingap
+                and not self.Wavehit
+                and abs(self.player.y - self.wave) <= self.player.size + 15
+            ):
                 self.player.Takedamage(self.attack + 3)
                 self.Wavehit = True
             if self.wave >= ARENAY + 425:
@@ -253,7 +316,13 @@ class PianoBoss(Enemy):
             for point, remaining in self.echoes:
                 x, y = camera.apply(point.x, point.y)
                 pg.draw.circle(self.screen, (114, 169, 226), (x, y), 68, 2)
-                pg.draw.circle(self.screen, (207, 241, 249), (x, y), max(4, round(remaining * 55)), 3)
+                pg.draw.circle(
+                    self.screen,
+                    (207, 241, 249),
+                    (x, y),
+                    max(4, round(remaining * 55)),
+                    3,
+                )
             if self.wave is not None:
                 self.Drawwave(camera, self.wave, (162, 229, 248))
             if self.encore > 0:
@@ -265,12 +334,23 @@ class PianoBoss(Enemy):
 
     def Renderteleport(self, camera):
 
-        Drawfrostfold(self.screen, camera, self.Teleportorigin, 1 - self.Teleporttime, False)
-        Drawfrostfold(self.screen, camera, self.Teleporttarget, 1 - abs(2 * self.Teleporttime - 1), True)
+        Drawfrostfold(
+            self.screen, camera, self.Teleportorigin, 1 - self.Teleporttime, False
+        )
+        Drawfrostfold(
+            self.screen,
+            camera,
+            self.Teleporttarget,
+            1 - abs(2 * self.Teleporttime - 1),
+            True,
+        )
 
     def Drawwave(self, camera, y, color):
 
-        for left, right in [(ARENAX - 720, self.Wavegap - 95), (self.Wavegap + 95, ARENAX + 720)]:
+        for left, right in [
+            (ARENAX - 720, self.Wavegap - 95),
+            (self.Wavegap + 95, ARENAX + 720),
+        ]:
             x, py = camera.apply(left, y)
             width = round(right - left)
             pg.draw.rect(self.screen, (57, 101, 153), (x, py - 10, width, 21))
@@ -315,8 +395,20 @@ class PianoBoss(Enemy):
             for lane in self.lanes:
                 rect = lane.move(round(Offsetx), round(Offsety))
                 for Yline in range(rect.top, rect.bottom, 34):
-                    pg.draw.line(self.screen, color, (rect.left, Yline), (rect.left, Yline + 18), 3)
-                    pg.draw.line(self.screen, color, (rect.right, Yline), (rect.right, Yline + 18), 3)
+                    pg.draw.line(
+                        self.screen,
+                        color,
+                        (rect.left, Yline),
+                        (rect.left, Yline + 18),
+                        3,
+                    )
+                    pg.draw.line(
+                        self.screen,
+                        color,
+                        (rect.right, Yline),
+                        (rect.right, Yline + 18),
+                        3,
+                    )
         elif self.pattern == 3:
             for point in self.chord:
                 center = (round(point.x + Offsetx), round(point.y + Offsety))
@@ -327,13 +419,21 @@ class PianoBoss(Enemy):
                 for gap in (self.Wavegap - 95, self.Wavegap + 95):
                     edge = round(gap + Offsetx)
                     for dy in range(0, 790, 48):
-                        pg.draw.line(self.screen, (130, 223, 220), (edge, top + dy), (edge, top + dy + 16), 3)
+                        pg.draw.line(
+                            self.screen,
+                            (130, 223, 220),
+                            (edge, top + dy),
+                            (edge, top + dy + 16),
+                            3,
+                        )
         else:
             origin = pg.Vector2(x, y)
             for angle in (-30, -15, 0, 15, 30):
                 for distance in (105, 155, 205, 255):
                     point = origin + self.aim.rotate(angle) * distance
-                    pg.draw.circle(self.screen, color, (round(point.x), round(point.y)), 3)
+                    pg.draw.circle(
+                        self.screen, color, (round(point.x), round(point.y)), 3
+                    )
 
 
 class GuitarBoss(PianoBoss):
@@ -362,13 +462,26 @@ class GuitarBoss(PianoBoss):
         if not self.engaged and self.Currenthp > 0:
             self.x, self.y = self.Homeposition
             return
-        if self.Currenthp > 0 and self.recovery > 0 and not self.windup and not self.encore and self.wave is None and self.Attackanimationtime <= 0:
+        if (
+            self.Currenthp > 0
+            and self.recovery > 0
+            and not self.windup
+            and not self.encore
+            and self.wave is None
+            and self.Attackanimationtime <= 0
+        ):
             self.Movetowards(self.player.x, self.player.y, dt, 148)
 
     def Startphrase(self):
 
         self.pattern = self.strikes % 5
-        self.Movename = ["Pick Rush", "Hammer-On", "Palm Mute", "Pickup Pull", "Fret Slide"][self.pattern]
+        self.Movename = [
+            "Pick Rush",
+            "Hammer-On",
+            "Palm Mute",
+            "Pickup Pull",
+            "Fret Slide",
+        ][self.pattern]
         self.Winduplength = [0.69, 0.62, 0.92, 0.84, 0.94][self.pattern]
         if self.Secondphase:
             self.Winduplength *= 0.82
@@ -418,7 +531,11 @@ class GuitarBoss(PianoBoss):
     def Hitfront(self, reach, Halfwidth, damage):
 
         offset = pg.Vector2(self.player.x - self.x, self.player.y - self.y)
-        if 0 <= offset.dot(self.aim) <= reach and abs(offset.cross(self.aim)) <= Halfwidth and self.Canreachplayer():
+        if (
+            0 <= offset.dot(self.aim) <= reach
+            and abs(offset.cross(self.aim)) <= Halfwidth
+            and self.Canreachplayer()
+        ):
             self.player.Takedamage(damage)
             return True
         return False
@@ -458,7 +575,9 @@ class GuitarBoss(PianoBoss):
             if not self.Wavehit and self.Hitfront(105, 57, self.attack + 2):
                 self.Wavehit = True
             x, y = self.x + move.x / steps, self.y + move.y / steps
-            if not self.Canstep(x, y) or not self.Gamemap.Locationname(x, y).endswith(self.Arenaroom):
+            if not self.Canstep(x, y) or not self.Gamemap.Locationname(x, y).endswith(
+                self.Arenaroom
+            ):
                 self.wave = 0
                 break
             self.x, self.y = x, y
@@ -466,7 +585,11 @@ class GuitarBoss(PianoBoss):
     def Pullrogue(self, dt):
 
         offset = pg.Vector2(self.player.x - self.x, self.player.y - self.y)
-        if offset.length() > 450 or offset.dot(self.aim) < 0 or abs(offset.cross(self.aim)) > 95:
+        if (
+            offset.length() > 450
+            or offset.dot(self.aim) < 0
+            or abs(offset.cross(self.aim)) > 95
+        ):
             return
         if self.player.Dashtime > 0 or not self.Canreachplayer():
             return
@@ -480,7 +603,9 @@ class GuitarBoss(PianoBoss):
         offset = pg.Vector2(self.player.x - self.x, self.player.y - self.y)
         if not self.Wavehit and 0 < offset.length() <= 450 + self.player.size:
             angle = (self.aim.angle_to(offset) + 180) % 360 - 180
-            margin = math.degrees(math.asin(min(1, (self.player.size + 7) / offset.length())))
+            margin = math.degrees(
+                math.asin(min(1, (self.player.size + 7) / offset.length()))
+            )
             if previous - margin <= angle <= self.wave + margin:
                 self.player.Takedamage(self.attack + 4)
                 self.Wavehit = True
@@ -494,7 +619,9 @@ class GuitarBoss(PianoBoss):
         copper = (249, 170, 95)
         if self.pattern == 0:
             for angle in (-16, 0, 16):
-                pg.draw.line(self.screen, copper, origin, origin - self.aim.rotate(angle) * 58, 4)
+                pg.draw.line(
+                    self.screen, copper, origin, origin - self.aim.rotate(angle) * 58, 4
+                )
         elif self.pattern == 3:
             side = self.aim.rotate(90)
             for i in range(-2, 3):
@@ -518,13 +645,32 @@ class GuitarBoss(PianoBoss):
             for distance in range(70, 330, 42):
                 point = origin + self.aim * distance
                 tail = point - self.aim * 18
-                pg.draw.lines(self.screen, color, False, [tail + side * 18, point, tail - side * 18], 3)
+                pg.draw.lines(
+                    self.screen,
+                    color,
+                    False,
+                    [tail + side * 18, point, tail - side * 18],
+                    3,
+                )
         elif self.pattern in (1, 2) and (self.pattern == 1 or not self.windup):
             reach = 155 if self.windup else 210
-            points = [origin + self.aim.rotate(angle) * reach for angle in range(-32, 33, 8)]
+            points = [
+                origin + self.aim.rotate(angle) * reach for angle in range(-32, 33, 8)
+            ]
             pg.draw.lines(self.screen, color, False, points, 3)
         elif self.pattern == 2:
-            pg.draw.lines(self.screen, (202, 215, 174), False, [(x - 49, y - 55), (x - 36, y - 75), (x + 36, y - 75), (x + 49, y - 55)], 4)
+            pg.draw.lines(
+                self.screen,
+                (202, 215, 174),
+                False,
+                [
+                    (x - 49, y - 55),
+                    (x - 36, y - 75),
+                    (x + 36, y - 75),
+                    (x + 49, y - 55),
+                ],
+                4,
+            )
         elif self.pattern == 3:
             for i in (-1, 1):
                 start = origin + side * (i * 16)
@@ -534,8 +680,16 @@ class GuitarBoss(PianoBoss):
             for angle in (-60, 60):
                 direction = self.aim.rotate(angle)
                 for distance in range(75, 450, 30):
-                    pg.draw.line(self.screen, color, origin + direction * distance, origin + direction * (distance + 14), 3)
-            points = [origin + self.aim.rotate(angle) * 450 for angle in range(-60, 61, 10)]
+                    pg.draw.line(
+                        self.screen,
+                        color,
+                        origin + direction * distance,
+                        origin + direction * (distance + 14),
+                        3,
+                    )
+            points = [
+                origin + self.aim.rotate(angle) * 450 for angle in range(-60, 61, 10)
+            ]
             pg.draw.lines(self.screen, color, False, points, 2)
 
 
@@ -591,7 +745,11 @@ class FluteBoss(PianoBoss):
             for offset in (-330, 310, 0):
                 x = FLUTEARENAX + 490 * side
                 y = FLUTEARENAY + offset
-                if math.hypot(x - self.x, y - self.y) > 220 and math.hypot(x - self.player.x, y - self.player.y) > 145 and self.Canstep(x, y):
+                if (
+                    math.hypot(x - self.x, y - self.y) > 220
+                    and math.hypot(x - self.player.x, y - self.player.y) > 145
+                    and self.Canstep(x, y)
+                ):
                     return x, y
         return None
 
@@ -603,12 +761,20 @@ class FluteBoss(PianoBoss):
             for i in range(16):
                 shift = pg.Vector2(23 + i * 4, 0).rotate(spin + i * 26)
                 px, py = round(x + shift.x), round(y + shift.y * 0.5 - i * 3)
-                pg.draw.line(self.screen, (165, 215, 197), (px - 9, py + 2), (px + 8, py), 2)
+                pg.draw.line(
+                    self.screen, (165, 215, 197), (px - 9, py + 2), (px + 8, py), 2
+                )
 
     def Startphrase(self):
 
         self.pattern = self.strikes % 5
-        self.Movename = ["Long Breath", "Spiral Current", "Breathing Space", "Crossdraft", "Reed Wisps"][self.pattern]
+        self.Movename = [
+            "Long Breath",
+            "Spiral Current",
+            "Breathing Space",
+            "Crossdraft",
+            "Reed Wisps",
+        ][self.pattern]
         self.Winduplength = [0.82, 0.76, 1.12, 0.85, 0.91][self.pattern]
         if self.Secondphase:
             self.Winduplength *= 0.85
@@ -635,9 +801,23 @@ class FluteBoss(PianoBoss):
             self.wave = 0.48
         elif self.pattern == 1:
             for angle, curve in [(-35, 68), (0, -74), (35, 68)]:
-                self.projectiles.append(WindOrb(self.screen, self.x, self.y, self.aim.rotate(angle), self.attack, curve))
+                self.projectiles.append(
+                    WindOrb(
+                        self.screen,
+                        self.x,
+                        self.y,
+                        self.aim.rotate(angle),
+                        self.attack,
+                        curve,
+                    )
+                )
         elif self.pattern == 2:
-            if math.hypot(self.player.x - self.Wavegap[0], self.player.y - self.Wavegap[1]) > 170:
+            if (
+                math.hypot(
+                    self.player.x - self.Wavegap[0], self.player.y - self.Wavegap[1]
+                )
+                > 170
+            ):
                 self.player.Takedamage(self.attack + 4)
         elif self.pattern == 3:
             self.wave = 0.68
@@ -646,7 +826,14 @@ class FluteBoss(PianoBoss):
                 direction = self.aim.rotate(angle)
                 start = pg.Vector2(self.x, self.y) + direction * 95
                 if self.Gamemap.Canmovecircle(start.x, start.y, 14):
-                    orb = WindOrb(self.screen, start.x, start.y, direction.rotate(70), self.attack - 8, 112)
+                    orb = WindOrb(
+                        self.screen,
+                        start.x,
+                        start.y,
+                        direction.rotate(70),
+                        self.attack - 8,
+                        112,
+                    )
                     orb.speed = 210
                     self.projectiles.append(orb)
 
@@ -658,7 +845,11 @@ class FluteBoss(PianoBoss):
         self.wave -= elapsed
         if self.pattern == 0:
             offset = pg.Vector2(self.player.x - self.x, self.player.y - self.y)
-            if 0 < offset.length() < 430 and self.aim.dot(offset.normalize()) > 0.78 and self.Canreachplayer():
+            if (
+                0 < offset.length() < 430
+                and self.aim.dot(offset.normalize()) > 0.78
+                and self.Canreachplayer()
+            ):
                 if not self.Wavehit:
                     self.player.Takedamage(self.attack)
                     self.Wavehit = True
@@ -669,7 +860,11 @@ class FluteBoss(PianoBoss):
             push = side * 310 * elapsed
             x, y = self.player.x, self.player.y
             self.player._move(push.x, push.y, self.Gamemap)
-            if not self.Wavehit and math.hypot(x - self.player.x, y - self.player.y) < push.length() * 0.30:
+            if (
+                not self.Wavehit
+                and math.hypot(x - self.player.x, y - self.player.y)
+                < push.length() * 0.30
+            ):
                 self.player.Takedamage(self.attack - 10)
                 self.Wavehit = True
         if self.wave == 0:
@@ -684,12 +879,16 @@ class FluteBoss(PianoBoss):
                 direction = self.aim.rotate(i * 10)
                 for j in range(3):
                     point = origin + direction * (105 + j * 107 + (0.48 - value) * 95)
-                    pg.draw.line(self.screen, (163, 220, 198), point, point + direction * 34, 2)
+                    pg.draw.line(
+                        self.screen, (163, 220, 198), point, point + direction * 34, 2
+                    )
         elif self.pattern == 3:
             x, y = camera.apply(FLUTEARENAX, FLUTEARENAY)
             side = self.aim.rotate(90)
             for i in range(18):
-                point = pg.Vector2(x + (i * 83) % 900 - 450, y + (i * 71) % 620 - 310) + side * ((0.68 - value) * 90)
+                point = pg.Vector2(
+                    x + (i * 83) % 900 - 450, y + (i * 71) % 620 - 310
+                ) + side * ((0.68 - value) * 90)
                 pg.draw.line(self.screen, (157, 214, 194), point, point + side * 39, 2)
 
     def Drawwarning(self, x, y):
@@ -705,9 +904,14 @@ class FluteBoss(PianoBoss):
         elif self.pattern == 1:
             for angle in (-35, 0, 35):
                 point = origin + self.aim.rotate(angle) * 110
-                pg.draw.circle(self.screen, color, (round(point.x), round(point.y)), 13, 3)
+                pg.draw.circle(
+                    self.screen, color, (round(point.x), round(point.y)), 13, 3
+                )
         elif self.pattern == 2:
-            safe = (round(x + self.Wavegap[0] - self.x), round(y + self.Wavegap[1] - self.y))
+            safe = (
+                round(x + self.Wavegap[0] - self.x),
+                round(y + self.Wavegap[1] - self.y),
+            )
             pg.draw.circle(self.screen, (211, 236, 189), safe, 170, 4)
             pg.draw.circle(self.screen, (107, 158, 144), safe, 162, 2)
         elif self.pattern == 3:
@@ -715,11 +919,19 @@ class FluteBoss(PianoBoss):
             for i in (-2, -1, 0, 1, 2):
                 point = origin + self.aim * (i * 75) + side * 100
                 tail = point - side * 24
-                pg.draw.lines(self.screen, color, False, [tail + self.aim * 11, point, tail - self.aim * 11], 3)
+                pg.draw.lines(
+                    self.screen,
+                    color,
+                    False,
+                    [tail + self.aim * 11, point, tail - self.aim * 11],
+                    3,
+                )
         else:
             for angle in (-90, 90, 180):
                 point = origin + self.aim.rotate(angle) * 95
-                pg.draw.circle(self.screen, color, (round(point.x), round(point.y)), 15, 2)
+                pg.draw.circle(
+                    self.screen, color, (round(point.x), round(point.y)), 15, 2
+                )
 
 
 class CelloBoss(PianoBoss):
@@ -748,13 +960,22 @@ class CelloBoss(PianoBoss):
         if not self.engaged and self.Currenthp > 0:
             self.x, self.y = self.Homeposition
             return
-        if self.Currenthp > 0 and self.recovery > 0 and not self.windup and not self.encore and self.wave is None and self.Attackanimationtime <= 0:
+        if (
+            self.Currenthp > 0
+            and self.recovery > 0
+            and not self.windup
+            and not self.encore
+            and self.wave is None
+            and self.Attackanimationtime <= 0
+        ):
             self.Movetowards(self.player.x, self.player.y, dt, 145)
 
     def Startphrase(self):
 
         self.pattern = self.strikes % 5
-        self.Movename = ["Downbow", "Bridge Break", "Legato", "Bow Bind", "Bass Steps"][self.pattern]
+        self.Movename = ["Downbow", "Bridge Break", "Legato", "Bow Bind", "Bass Steps"][
+            self.pattern
+        ]
         self.Winduplength = [0.78, 0.92, 1.0, 1.0, 0.76][self.pattern]
         if self.Secondphase:
             self.Winduplength *= 0.84
@@ -775,7 +996,11 @@ class CelloBoss(PianoBoss):
             self.recovery = 1.1
         if self.pattern == 0:
             offset = pg.Vector2(self.player.x - self.x, self.player.y - self.y)
-            if 0 <= offset.dot(self.aim) <= 245 and abs(offset.cross(self.aim)) <= 48 and self.Canreachplayer():
+            if (
+                0 <= offset.dot(self.aim) <= 245
+                and abs(offset.cross(self.aim)) <= 48
+                and self.Canreachplayer()
+            ):
                 self.player.Takedamage(self.attack + 7)
         elif self.pattern == 1:
             self.wave = 0.93
@@ -784,7 +1009,10 @@ class CelloBoss(PianoBoss):
             self.Lastbreathposition = (self.player.x, self.player.y)
             self.Breathstill = 0
         elif self.pattern == 3:
-            if math.hypot(self.player.x - self.x, self.player.y - self.y) < 265 and self.Canreachplayer():
+            if (
+                math.hypot(self.player.x - self.x, self.player.y - self.y) < 265
+                and self.Canreachplayer()
+            ):
                 self.player.Takedamage(self.attack)
         else:
             self.wave = 0.76
@@ -800,17 +1028,28 @@ class CelloBoss(PianoBoss):
             reach = (0.93 - self.wave) * 475 + 42
             for angle in (-29, 29):
                 line = self.aim.rotate(angle)
-                if abs(offset.dot(line) - reach) < 31 and abs(offset.cross(line)) < 42 and self.Canreachplayer():
+                if (
+                    abs(offset.dot(line) - reach) < 31
+                    and abs(offset.cross(line)) < 42
+                    and self.Canreachplayer()
+                ):
                     self.player.Takedamage(self.attack)
                     self.Wavehit = True
         elif self.pattern == 2 and not self.Wavehit:
-            moved = math.hypot(self.player.x - self.Lastbreathposition[0], self.player.y - self.Lastbreathposition[1])
+            moved = math.hypot(
+                self.player.x - self.Lastbreathposition[0],
+                self.player.y - self.Lastbreathposition[1],
+            )
             self.Lastbreathposition = (self.player.x, self.player.y)
             if moved < dt * 24:
                 self.Breathstill = self.Breathstill + dt
             else:
                 self.Breathstill = 0
-            if self.Breathstill >= 0.38 and offset.length() < 500 and self.Canreachplayer():
+            if (
+                self.Breathstill >= 0.38
+                and offset.length() < 500
+                and self.Canreachplayer()
+            ):
                 self.player.Takedamage(self.attack - 7)
                 self.Wavehit = True
         elif self.pattern == 4:
@@ -818,7 +1057,10 @@ class CelloBoss(PianoBoss):
             if self.Basssteps < beat:
                 self.Basssteps = beat
                 self.Movetowards(self.player.x, self.player.y, 0.24, 120)
-                if math.hypot(self.player.x - self.x, self.player.y - self.y) < 155 and self.Canreachplayer():
+                if (
+                    math.hypot(self.player.x - self.x, self.player.y - self.y) < 155
+                    and self.Canreachplayer()
+                ):
                     self.player.Takedamage(self.attack - 13)
                 self.Attackanimationtime = 0.3
         if self.wave == 0:
@@ -834,14 +1076,28 @@ class CelloBoss(PianoBoss):
                 direction = self.aim.rotate(angle)
                 tip = origin + direction * reach
                 pg.draw.line(self.screen, (117, 71, 117), origin, tip, 3)
-                pg.draw.circle(self.screen, (219, 194, 237), (round(tip.x), round(tip.y)), 12, 3)
+                pg.draw.circle(
+                    self.screen, (219, 194, 237), (round(tip.x), round(tip.y)), 12, 3
+                )
         elif self.pattern == 2:
             px, py = camera.apply(self.player.x, self.player.y)
             if not self.Wavehit:
-                pg.draw.arc(self.screen, (217, 190, 234), (px - 29, py - 21, 58, 42), 0, math.tau * min(1, self.Breathstill / 0.38), 3)
+                pg.draw.arc(
+                    self.screen,
+                    (217, 190, 234),
+                    (px - 29, py - 21, 58, 42),
+                    0,
+                    math.tau * min(1, self.Breathstill / 0.38),
+                    3,
+                )
         elif self.pattern == 4:
             radius = round(92 + (0.76 - value) % 0.38 * 135)
-            pg.draw.ellipse(self.screen, (204, 174, 222), (x - radius, y - radius // 2, radius * 2, radius), 3)
+            pg.draw.ellipse(
+                self.screen,
+                (204, 174, 222),
+                (x - radius, y - radius // 2, radius * 2, radius),
+                3,
+            )
 
     def Drawwarning(self, x, y):
 
@@ -851,9 +1107,24 @@ class CelloBoss(PianoBoss):
         if self.pattern == 0:
             end = origin + self.aim * 245
             if self.windup:
-                pg.draw.lines(self.screen, color, False, [origin + side * 28, end + side * 48, end - side * 48, origin - side * 28], 3)
+                pg.draw.lines(
+                    self.screen,
+                    color,
+                    False,
+                    [
+                        origin + side * 28,
+                        end + side * 48,
+                        end - side * 48,
+                        origin - side * 28,
+                    ],
+                    3,
+                )
             else:
-                pg.draw.polygon(self.screen, (109, 65, 111), [origin + side * 13, end, origin - side * 13])
+                pg.draw.polygon(
+                    self.screen,
+                    (109, 65, 111),
+                    [origin + side * 13, end, origin - side * 13],
+                )
                 pg.draw.line(self.screen, (237, 215, 246), origin, end, 4)
         elif self.pattern == 1:
             for angle in (-29, 29):
@@ -864,14 +1135,23 @@ class CelloBoss(PianoBoss):
         elif self.pattern == 2:
             for index in range(3):
                 length = 28 + index * 15
-                pg.draw.arc(self.screen, (216, 187, 231), (x - length, y - 71 + index * 11, length * 2, 33), 0.15, 2.9, 2)
+                pg.draw.arc(
+                    self.screen,
+                    (216, 187, 231),
+                    (x - length, y - 71 + index * 11, length * 2, 33),
+                    0.15,
+                    2.9,
+                    2,
+                )
         elif self.pattern == 3:
             offset = pg.Vector2(self.player.x - self.x, self.player.y - self.y)
             if offset.length() < 265 and self.Canreachplayer():
                 end = origin + offset
                 bend = origin.lerp(end, 0.5) + offset.rotate(90) * 0.08
                 pg.draw.lines(self.screen, (87, 52, 95), False, [origin, bend, end], 6)
-                pg.draw.lines(self.screen, (222, 191, 236), False, [origin, bend, end], 2)
+                pg.draw.lines(
+                    self.screen, (222, 191, 236), False, [origin, bend, end], 2
+                )
             pg.draw.circle(self.screen, (197, 168, 218), (x, y), 265, 2)
         else:
             pg.draw.ellipse(self.screen, color, (x - 155, y - 77, 310, 154), 2)
@@ -898,10 +1178,16 @@ class HarpBoss(PianoBoss):
     def Teleportanchor(self):
 
         for step in range(4):
-            Sidex, Sidey = [(-1, -1), (1, 1), (1, -1), (-1, 1)][(step + self.Teleportindex) % 4]
+            Sidex, Sidey = [(-1, -1), (1, 1), (1, -1), (-1, 1)][
+                (step + self.Teleportindex) % 4
+            ]
             x = HARPARENAX + Sidex * 460
             y = HARPARENAY + Sidey * 375
-            if math.hypot(x - self.player.x, y - self.player.y) > 180 and math.hypot(x - self.x, y - self.y) > 180 and self.Canstep(x, y):
+            if (
+                math.hypot(x - self.player.x, y - self.player.y) > 180
+                and math.hypot(x - self.x, y - self.y) > 180
+                and self.Canstep(x, y)
+            ):
                 return x, y
         return None
 
@@ -911,12 +1197,23 @@ class HarpBoss(PianoBoss):
             x, y = camera.apply(*point)
             for offset in (0, 22, 44):
                 radius = round(22 + (1 - self.Teleporttime) * 75 + offset)
-                pg.draw.ellipse(self.screen, (103, 207, 187), (x - radius, y - radius // 2, radius * 2, radius), 2)
+                pg.draw.ellipse(
+                    self.screen,
+                    (103, 207, 187),
+                    (x - radius, y - radius // 2, radius * 2, radius),
+                    2,
+                )
 
     def Startphrase(self):
 
         self.pattern = self.strikes % 5
-        self.Movename = ["Tide Wells", "Crosscurrent", "Plucked Cascade", "Undertow", "Breaking String"][self.pattern]
+        self.Movename = [
+            "Tide Wells",
+            "Crosscurrent",
+            "Plucked Cascade",
+            "Undertow",
+            "Breaking String",
+        ][self.pattern]
         self.Winduplength = [1.02, 0.92, 0.82, 1.10, 0.98][self.pattern]
         if self.Secondphase:
             self.Winduplength *= 0.85
@@ -927,7 +1224,10 @@ class HarpBoss(PianoBoss):
             self.aim = offset.normalize()
         side = self.aim.rotate(90)
         self.chord = [target + side * shift for shift in (-230, 0, 230)]
-        self.lanes = [pg.Rect(HARPARENAX - 600, round(target.y + shift - 44), 1200, 88) for shift in (-205, 0, 205)]
+        self.lanes = [
+            pg.Rect(HARPARENAX - 600, round(target.y + shift - 44), 1200, 88)
+            for shift in (-205, 0, 205)
+        ]
         self.Wavehit = False
 
     def Makenote(self, direction):
@@ -995,19 +1295,35 @@ class HarpBoss(PianoBoss):
                 pg.draw.circle(self.screen, colour, center, 74, 1)
         elif self.pattern == 1:
             for lane in self.lanes:
-                pg.draw.rect(self.screen, colour, lane.move(round(shift.x), round(shift.y)), 3)
+                pg.draw.rect(
+                    self.screen, colour, lane.move(round(shift.x), round(shift.y)), 3
+                )
         elif self.pattern == 2:
             for angle in (-34, -17, 0, 17, 34):
                 direction = self.aim.rotate(angle)
-                pg.draw.line(self.screen, colour, origin + direction * 85, origin + direction * 225, 2)
+                pg.draw.line(
+                    self.screen,
+                    colour,
+                    origin + direction * 85,
+                    origin + direction * 225,
+                    2,
+                )
         elif self.pattern == 3:
             radius = round(570 * value + 52)
             for edge in (radius - 26, radius, radius + 26):
-                pg.draw.circle(self.screen, colour, origin, edge, 4 if edge == radius else 1)
+                pg.draw.circle(
+                    self.screen, colour, origin, edge, 4 if edge == radius else 1
+                )
         else:
             side = self.aim.rotate(90) * 54
             end = origin + self.aim * 620
-            pg.draw.lines(self.screen, colour, True, [origin + side, end + side, end - side, origin - side], 3)
+            pg.draw.lines(
+                self.screen,
+                colour,
+                True,
+                [origin + side, end + side, end - side, origin - side],
+                3,
+            )
 
     def Keeperframe(self):
 
@@ -1069,9 +1385,15 @@ class ViolinBoss(PianoBoss):
     def Teleportanchor(self):
 
         for step in range(4):
-            dx, dy = [(-470, -340), (470, 340), (470, -340), (-470, 340)][(self.Teleportindex + step) % 4]
+            dx, dy = [(-470, -340), (470, 340), (470, -340), (-470, 340)][
+                (self.Teleportindex + step) % 4
+            ]
             x, y = self.Homeposition[0] + dx, self.Homeposition[1] + dy
-            if math.hypot(x - self.x, y - self.y) > 160 and math.hypot(x - self.player.x, y - self.player.y) > 165 and self.Canstep(x, y):
+            if (
+                math.hypot(x - self.x, y - self.y) > 160
+                and math.hypot(x - self.player.x, y - self.player.y) > 165
+                and self.Canstep(x, y)
+            ):
                 return x, y
         return None
 
@@ -1082,12 +1404,24 @@ class ViolinBoss(PianoBoss):
             progress = 1 - abs(2 * self.Teleporttime - 1)
             for offset in (-24, 0, 24):
                 height = round(20 + 95 * progress)
-                pg.draw.line(self.screen, (208, 151, 177), (x + offset, y), (x + offset, y - height), 2)
+                pg.draw.line(
+                    self.screen,
+                    (208, 151, 177),
+                    (x + offset, y),
+                    (x + offset, y - height),
+                    2,
+                )
 
     def Startphrase(self):
 
         self.pattern = self.strikes % 5
-        self.Movename = ["Bow Cut", "Crossed Strings", "Three Marks", "Pinch", "Final Rest"][self.pattern]
+        self.Movename = [
+            "Bow Cut",
+            "Crossed Strings",
+            "Three Marks",
+            "Pinch",
+            "Final Rest",
+        ][self.pattern]
         self.Winduplength = [0.79, 0.98, 0.89, 1.04, 1.12][self.pattern]
         if self.Secondphase:
             self.Winduplength *= 0.85
@@ -1118,10 +1452,14 @@ class ViolinBoss(PianoBoss):
         if self.pattern == 0:
             return [(pg.Vector2(self.x, self.y), self.aim, 400, 32)]
         if self.pattern == 1:
-            return [(self.chord[1], self.aim.rotate(angle), 470, 29) for angle in (-39, 39)]
+            return [
+                (self.chord[1], self.aim.rotate(angle), 470, 29) for angle in (-39, 39)
+            ]
         side = self.aim.rotate(90)
         gap = 54 + round(138 * value / 0.78)
-        return [(self.chord[1] + side * offset, self.aim, 490, 28) for offset in (-gap, gap)]
+        return [
+            (self.chord[1] + side * offset, self.aim, 490, 28) for offset in (-gap, gap)
+        ]
 
     def Updatefloorattacks(self, dt):
 
@@ -1139,7 +1477,10 @@ class ViolinBoss(PianoBoss):
             for origin, direction, length, width in self.Stringlines(self.wave):
                 offset = point - origin
                 start = 0 if self.pattern == 0 else -length
-                if start <= offset.dot(direction) <= length and abs(offset.cross(direction)) <= width:
+                if (
+                    start <= offset.dot(direction) <= length
+                    and abs(offset.cross(direction)) <= width
+                ):
                     hit = True
         if hit and not self.Wavehit:
             self.player.Takedamage(self.attack)
@@ -1174,7 +1515,9 @@ class ViolinBoss(PianoBoss):
             for radius in (145, 425):
                 pg.draw.circle(self.screen, colour, (x, y), radius, 3)
             if not warning:
-                pg.draw.circle(self.screen, colour, (x, y), round(145 + 280 * value / 0.32), 2)
+                pg.draw.circle(
+                    self.screen, colour, (x, y), round(145 + 280 * value / 0.32), 2
+                )
         else:
             for point, direction, length, width in self.Stringlines(value):
                 point = point + shift
@@ -1184,13 +1527,21 @@ class ViolinBoss(PianoBoss):
                     start = point - direction * length
                 end = point + direction * length
                 side = direction.rotate(90) * width
-                pg.draw.lines(self.screen, colour, True, [start - side, end - side, end + side, start + side], 2)
+                pg.draw.lines(
+                    self.screen,
+                    colour,
+                    True,
+                    [start - side, end - side, end + side, start + side],
+                    2,
+                )
                 if not warning:
                     pg.draw.line(self.screen, colour, start, end, 4)
             if self.pattern == 3 and warning:
                 for point, direction, length, width in self.Stringlines(0):
                     start = point + shift - direction * length
-                    pg.draw.line(self.screen, colour, start, start + direction * length * 2, 1)
+                    pg.draw.line(
+                        self.screen, colour, start, start + direction * length * 2, 1
+                    )
 
     def Keeperframe(self):
 
@@ -1216,7 +1567,11 @@ class ViolinBoss(PianoBoss):
     def render(self, camera):
 
         super().render(camera)
-        if self.Currenthp <= 0 or self.Teleporttime > 0 or self.Attackanimationtime <= 0.10:
+        if (
+            self.Currenthp <= 0
+            or self.Teleporttime > 0
+            or self.Attackanimationtime <= 0.10
+        ):
             return
         progress = 1 - self.Attackanimationtime / 0.3
         x, y = camera.apply(self.x, self.y)

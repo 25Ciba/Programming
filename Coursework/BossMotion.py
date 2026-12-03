@@ -31,12 +31,23 @@ def Originalkeepersteps(ready):
     frames = []
     for stride in (0, -1, 1):
         frame = pg.Surface(ready.get_size(), pg.SRCALPHA)
-        for left, width, side in [(bounds.left, center - bounds.left, -1), (center, bounds.right - center, 1)]:
+        for left, width, side in [
+            (bounds.left, center - bounds.left, -1),
+            (center, bounds.right - center, 1),
+        ]:
             foot = pg.Rect(left, split - 8, width, bounds.bottom - split + 8)
-            frame.blit(ready, (left + side * stride * 5, foot.y - max(0, side * stride) * 5), foot)
-        torso = ready.subsurface((bounds.left, bounds.top, bounds.width, split - bounds.top + 4))
+            frame.blit(
+                ready,
+                (left + side * stride * 5, foot.y - max(0, side * stride) * 5),
+                foot,
+            )
+        torso = ready.subsurface(
+            (bounds.left, bounds.top, bounds.width, split - bounds.top + 4)
+        )
         drop = 3 if stride == 0 else 2
-        torso = pg.transform.scale(torso, (torso.get_width(), torso.get_height() - drop))
+        torso = pg.transform.scale(
+            torso, (torso.get_width(), torso.get_height() - drop)
+        )
         frame.blit(torso, (bounds.left, bounds.top + drop))
         frames.append(frame)
     return frames
@@ -52,13 +63,17 @@ def Drawfrostfold(screen, camera, position, elapsed, arriving):
     spread = max(0, min(1, elapsed))
     for ring in range(3):
         radius = max(7, round(16 + 23 * ring + spread * 39))
-        pg.draw.ellipse(screen, tint, (x - radius, y - radius // 2, radius * 2, radius), 2)
+        pg.draw.ellipse(
+            screen, tint, (x - radius, y - radius // 2, radius * 2, radius), 2
+        )
     for i in range(22):
         angle = i * math.tau / 22 + spread * 1.5
         dx = math.cos(angle) * (22 + 74 * spread)
         dy = math.sin(angle) * (12 + 29 * spread)
         lift = round(spread * (i % 6) * 12)
-        pg.draw.rect(screen, (200, 245, 251), (round(x + dx), round(y + dy - lift), 3, 3))
+        pg.draw.rect(
+            screen, (200, 245, 251), (round(x + dx), round(y + dy - lift), 3, 3)
+        )
     for i in range(5):
         dx = (i - 2) * 13
         top = y - 48 - round(45 * spread) + i % 2 * 12
@@ -69,7 +84,9 @@ def Bosspixelframe(frame):
 
     width, height = frame.get_size()
     opacity = frame.get_alpha()
-    small = pg.transform.scale(frame, (max(1, round(width / 2.5)), max(1, round(height / 2.5))))
+    small = pg.transform.scale(
+        frame, (max(1, round(width / 2.5)), max(1, round(height / 2.5)))
+    )
     result = pg.transform.scale(small, (width, height))
     result.set_alpha(opacity)
     return result
@@ -95,8 +112,12 @@ def Bossidleframes(ready, name):
 
     # Shift the upper silhouette a few pixels while keeping the lower stance fixed.
     sway, lift = {
-        "Piano": (1, 2), "Guitar": (2, 1), "Flute": (1, 2),
-        "Cello": (2, 1), "Harp": (1, 2), "Violin": (2, 1)
+        "Piano": (1, 2),
+        "Guitar": (2, 1),
+        "Flute": (1, 2),
+        "Cello": (2, 1),
+        "Harp": (1, 2),
+        "Violin": (2, 1),
     }[name]
     bounds = ready.get_bounding_rect()
     frames = []
@@ -104,11 +125,18 @@ def Bossidleframes(ready, name):
         phase = index * math.tau / 12
         frame = pg.Surface((ready.get_width() + 8, ready.get_height() + 6), pg.SRCALPHA)
         for y in range(-lift, ready.get_height()):
-            weight = max(0, min(1, (bounds.top + bounds.height * .76 - y) / (bounds.height * .46)))
+            weight = max(
+                0,
+                min(
+                    1, (bounds.top + bounds.height * 0.76 - y) / (bounds.height * 0.46)
+                ),
+            )
             shift = round(math.sin(phase) * sway * weight)
             rise = round((1 - math.cos(phase)) * lift * weight / 2)
             Sourcey = y + rise
             if Sourcey >= 0:
-                frame.blit(ready, (4 + shift, 6 + y), (0, Sourcey, ready.get_width(), 1))
+                frame.blit(
+                    ready, (4 + shift, 6 + y), (0, Sourcey, ready.get_width(), 1)
+                )
         frames.append(frame)
     return frames

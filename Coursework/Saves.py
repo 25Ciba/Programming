@@ -4,8 +4,8 @@ from Items import ITEMS, equip
 from Loot import BossDrop
 from Story import REQUIRED
 
-
 # Stats for the current run
+
 
 class RunStats:
 
@@ -36,7 +36,14 @@ def slots():
 
 def Slotlabels(saves):
 
-    return [f"{i+1}. {save.get('class', 'Unknown')}  |  {save.get('saved_at', '')}" if save else f"{i+1}. Empty slot" for i, save in enumerate(saves)]
+    return [
+        (
+            f"{i+1}. {save.get('class', 'Unknown')}  |  {save.get('saved_at', '')}"
+            if save
+            else f"{i+1}. Empty slot"
+        )
+        for i, save in enumerate(saves)
+    ]
 
 
 def Enemykey(enemy):
@@ -55,8 +62,14 @@ def Saverun(slot, player, inventory, Gamemap, manager, chests, drops, rewarded, 
         Secondphase = getattr(enemy, "Secondphase", False)
         speed = getattr(enemy, "speed", 0)
         Savedenemies[Enemykey(enemy)] = [
-            enemy.x, enemy.y, enemy.Currenthp, Teleportindex,
-            Secondphase, enemy.Maxhp, enemy.attack, speed
+            enemy.x,
+            enemy.y,
+            enemy.Currenthp,
+            Teleportindex,
+            Secondphase,
+            enemy.Maxhp,
+            enemy.attack,
+            speed,
         ]
 
     data = {
@@ -65,7 +78,14 @@ def Saverun(slot, player, inventory, Gamemap, manager, chests, drops, rewarded, 
         "class": player.clan,
         "character": player.character,
         "fragment": player.fragment,
-        "player": [player.x, player.y, player.Currenthp, player.Currentmana, player.Currentlives, player.facing],
+        "player": [
+            player.x,
+            player.y,
+            player.Currenthp,
+            player.Currentmana,
+            player.Currentlives,
+            player.facing,
+        ],
         "inventory": inventory,
         "equipment": [player.Mainhand, player.Offhand, player.armour, player.charm],
         "enemies": Savedenemies,
@@ -79,7 +99,7 @@ def Saverun(slot, player, inventory, Gamemap, manager, chests, drops, rewarded, 
             "sequence": village.sequence,
             "solved": sorted(village.solved),
             "desk": sorted(village.Deskseals),
-            "orchard": sorted(village.Orchardseals)
+            "orchard": sorted(village.Orchardseals),
         },
         "stats": {
             "score": stats.score,
@@ -93,12 +113,14 @@ def Saverun(slot, player, inventory, Gamemap, manager, chests, drops, rewarded, 
             "damage_dealt": stats.Damagedealt,
             "damage_taken": stats.Damagetaken,
             "highest_hit": stats.Highesthit,
-        }
+        },
     }
     Writedata(Slotpath(slot), data)
 
 
-def Restorerun(data, screen, player, inventory, Gamemap, manager, chests, drops, rewarded, stats):
+def Restorerun(
+    data, screen, player, inventory, Gamemap, manager, chests, drops, rewarded, stats
+):
 
     x, y, hp, mana, lives, facing = data["player"]
     player.x, player.y, player.facing = x, y, facing
@@ -108,29 +130,42 @@ def Restorerun(data, screen, player, inventory, Gamemap, manager, chests, drops,
     inventory.clear()
     inventory.update(data["inventory"])
     for item in data["equipment"]:
-        if item in ITEMS and inventory.get(item, 0)>0:
+        if item in ITEMS and inventory.get(item, 0) > 0:
             equip(player, item)
     living = data["enemies"]
-    manager.enemies[:] = [enemy for enemy in manager.enemies if Enemykey(enemy) in living]
+    manager.enemies[:] = [
+        enemy for enemy in manager.enemies if Enemykey(enemy) in living
+    ]
     for enemy in manager.enemies:
-        stored=living[Enemykey(enemy)]
-        enemy.x, enemy.y, enemy.Currenthp, teleport, phase, enemy.Maxhp, enemy.attack, enemy.speed=stored
+        stored = living[Enemykey(enemy)]
+        (
+            enemy.x,
+            enemy.y,
+            enemy.Currenthp,
+            teleport,
+            phase,
+            enemy.Maxhp,
+            enemy.attack,
+            enemy.speed,
+        ) = stored
         if hasattr(enemy, "Teleportindex"):
-            enemy.Teleportindex, enemy.Secondphase=teleport, phase
+            enemy.Teleportindex, enemy.Secondphase = teleport, phase
     for index in data["chests"]:
-        if 0<=index<len(chests):
-            chests[index].Isopen=True
-    drops.extend(BossDrop(screen, x, y, item) for x, y, item in data["drops"] if item in REQUIRED)
+        if 0 <= index < len(chests):
+            chests[index].Isopen = True
+    drops.extend(
+        BossDrop(screen, x, y, item) for x, y, item in data["drops"] if item in REQUIRED
+    )
     rewarded.update(data["rewarded"])
     for door, (allowed, cleared) in zip(Gamemap.Arenaart.doors, data["doors"]):
-        door.allowed, door.cleared=allowed, cleared
+        door.allowed, door.cleared = allowed, cleared
         if not Gamemap.Canmovecircle(player.x, player.y, player.size):
-            door.progress=1 if allowed or cleared else 0
-    village=Gamemap.settlements
-    state=data["villages"]
+            door.progress = 1 if allowed or cleared else 0
+    village = Gamemap.settlements
+    state = data["villages"]
     village.Loottaken.update(tuple(item) for item in state["loot"])
     village.levers.update(state["levers"])
-    village.sequence[:]=state["sequence"]
+    village.sequence[:] = state["sequence"]
     village.solved.update(state["solved"])
     village.Deskseals.update(state["desk"])
     village.Orchardseals.update(state["orchard"])

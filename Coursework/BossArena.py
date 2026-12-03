@@ -13,7 +13,7 @@ ARENADOORS = [
     ("Flute Hall", 20160, 9580, False, 1),
     ("Cello Amphitheatre", 3840, 19222, False, 1),
     ("Harp Chamber", 17920, 19150, False, 1),
-    ("Performance Hall", 10880, 19105, False, 1)
+    ("Performance Hall", 10880, 19105, False, 1),
 ]
 
 PALETTES = [
@@ -23,21 +23,61 @@ PALETTES = [
     ("Flute Hall", (78, 106, 106), (174, 219, 202)),
     ("Cello Amphitheatre", (99, 67, 63), (219, 162, 112)),
     ("Harp Chamber", (34, 79, 83), (128, 208, 183)),
-    ("Performance Hall", (85, 46, 71), (218, 162, 130))
+    ("Performance Hall", (85, 46, 71), (218, 162, 130)),
 ]
 
 DOORSTORIES = [
-    ("Overture Arena", "Overture Keeper", "Forkblade", "The Keeper has heard your footsteps. It is waiting for the downbeat.", "I counted three blows. On the fourth beat the Keeper went still. I wish I had known the silence was my turn."),
-    ("Piano Chamber", "Piano Ultra Boss", "Ivory Sword", "The pianist saved the last note for whoever opens this door.", "The last key fell silent, but its note was still moving through the room. I stepped back into it."),
-    ("Resonance Arena", "Guitar Ultra Boss", "Fretblade", "Six strings are humming beyond the door. The last challenger only heard five.", "He laid his palm across the strings. I mistook the silence for surrender. My blade is still where it fell."),
-    ("Flute Hall", "Flute Ultra Boss", "Silver Reed", "The hall has been holding its breath. Will you be the one to break the silence?", "I heard him take a breath. The curtains moved first. I should have followed them."),
-    ("Cello Amphitheatre", "Cello Ultra Boss", "Broken Bowblade", "The cellist has drawn the bow. The stone is waiting for the first stroke.", "I thought the bow had stopped. Then I felt the note in the floor beneath my boots."),
-    ("Harp Chamber", "Harp Ultra Boss", "Tidehook", "The strings are taut beneath the water. Will you break the surface?", "Five strings rang. I saw the sixth trembling and stepped between the ripples."),
-    ("Performance Hall", "Violin Ultra Boss", "Splintered Bow", "The final performer waits in silence. Will you take your place?", "I watched the bow instead of the floor. By the time I looked down, the strings were already crossing.")
+    (
+        "Overture Arena",
+        "Overture Keeper",
+        "Forkblade",
+        "The Keeper has heard your footsteps. It is waiting for the downbeat.",
+        "I counted three blows. On the fourth beat the Keeper went still. I wish I had known the silence was my turn.",
+    ),
+    (
+        "Piano Chamber",
+        "Piano Ultra Boss",
+        "Ivory Sword",
+        "The pianist saved the last note for whoever opens this door.",
+        "The last key fell silent, but its note was still moving through the room. I stepped back into it.",
+    ),
+    (
+        "Resonance Arena",
+        "Guitar Ultra Boss",
+        "Fretblade",
+        "Six strings are humming beyond the door. The last challenger only heard five.",
+        "He laid his palm across the strings. I mistook the silence for surrender. My blade is still where it fell.",
+    ),
+    (
+        "Flute Hall",
+        "Flute Ultra Boss",
+        "Silver Reed",
+        "The hall has been holding its breath. Will you be the one to break the silence?",
+        "I heard him take a breath. The curtains moved first. I should have followed them.",
+    ),
+    (
+        "Cello Amphitheatre",
+        "Cello Ultra Boss",
+        "Broken Bowblade",
+        "The cellist has drawn the bow. The stone is waiting for the first stroke.",
+        "I thought the bow had stopped. Then I felt the note in the floor beneath my boots.",
+    ),
+    (
+        "Harp Chamber",
+        "Harp Ultra Boss",
+        "Tidehook",
+        "The strings are taut beneath the water. Will you break the surface?",
+        "Five strings rang. I saw the sixth trembling and stepped between the ripples.",
+    ),
+    (
+        "Performance Hall",
+        "Violin Ultra Boss",
+        "Splintered Bow",
+        "The final performer waits in silence. Will you take your place?",
+        "I watched the bow instead of the floor. By the time I looked down, the strings were already crossing.",
+    ),
 ]
 
-# Centre x/y, offset to each wall's centre, width and height.
-# Each pair creates side alcoves while leaving the middle passage open.
 PARTITIONS = [
     (10880, 11395, 585, 210, 62, 64),
     (10880, 10050, 720, 235, 64, 66),
@@ -55,7 +95,7 @@ PARTITIONS = [
     (17920, 13035, 440, 125, 55, 58),
     (3840, 17260, 855, 196, 62, 62),
     (3840, 18180, 855, 196, 62, 62),
-    (1600, 18070, 450, 125, 55, 60)
+    (1600, 18070, 450, 125, 55, 60),
 ]
 
 
@@ -73,7 +113,7 @@ ALCOVERETURNS = [
     (3840, 17550, 935, 58, 170),
     (3840, 18470, 935, 58, 170),
     (10880, 17560, 790, 58, 235),
-    (10880, 18300, 790, 58, 235)
+    (10880, 18300, 790, 58, 235),
 ]
 
 
@@ -129,9 +169,27 @@ class ArenaDoor:
                 pg.draw.rect(self.panel, (27, 38, 57), (Xline + 6, 29, 6, 10))
         elif name == "Resonance Arena":
             for Yline in range(18, 43, 5):
-                pg.draw.line(self.panel, self.metal, (4, Yline), (self.Halfopening - 5, Yline), 2)
+                pg.draw.line(
+                    self.panel, self.metal, (4, Yline), (self.Halfopening - 5, Yline), 2
+                )
         elif name == "Performance Hall":
-            pg.draw.lines(self.panel, self.metal, False, [(86, 13), (76, 23), (83, 30), (76, 39), (91, 46), (106, 39), (99, 30), (106, 23), (96, 13)], 3)
+            pg.draw.lines(
+                self.panel,
+                self.metal,
+                False,
+                [
+                    (86, 13),
+                    (76, 23),
+                    (83, 30),
+                    (76, 39),
+                    (91, 46),
+                    (106, 39),
+                    (99, 30),
+                    (106, 23),
+                    (96, 13),
+                ],
+                3,
+            )
             for string in (88, 92, 96):
                 pg.draw.line(self.panel, (230, 177, 153), (string, 15), (string, 40), 1)
         elif name == "Harp Chamber":
@@ -140,14 +198,28 @@ class ArenaDoor:
             pg.draw.arc(self.panel, self.metal, (64, 6, 92, 48), math.pi, math.tau, 4)
         elif name == "Cello Amphitheatre":
             for Yline in (21, 26, 31, 36):
-                pg.draw.line(self.panel, self.metal, (11, Yline), (self.Halfopening - 11, Yline), 2)
+                pg.draw.line(
+                    self.panel,
+                    self.metal,
+                    (11, Yline),
+                    (self.Halfopening - 11, Yline),
+                    2,
+                )
             pg.draw.arc(self.panel, (232, 184, 123), (70, 12, 76, 37), 0.15, 3.0, 4)
         elif name == "Flute Hall":
-            pg.draw.line(self.panel, self.metal, (18, 29), (self.Halfopening - 18, 29), 5)
+            pg.draw.line(
+                self.panel, self.metal, (18, 29), (self.Halfopening - 18, 29), 5
+            )
             for Xline in range(32, self.Halfopening - 20, 21):
                 pg.draw.circle(self.panel, (35, 47, 61), (Xline, 29), 3)
         else:
-            pg.draw.lines(self.panel, self.metal, False, [(63, 16), (63, 30), (78, 36), (93, 30), (93, 16)], 3)
+            pg.draw.lines(
+                self.panel,
+                self.metal,
+                False,
+                [(63, 16), (63, 30), (78, 36), (93, 30), (93, 16)],
+                3,
+            )
             pg.draw.line(self.panel, self.metal, (78, 34), (78, 44), 3)
 
     def update(self, dt, player):
@@ -169,7 +241,12 @@ class ArenaDoor:
     def Wantsconfirmation(self, player):
 
         along, across = self.relative(player.x, player.y)
-        return -220 < along * self.inside <= 0 and abs(across) < 190 and not self.allowed and not self.cleared
+        return (
+            -220 < along * self.inside <= 0
+            and abs(across) < 190
+            and not self.allowed
+            and not self.cleared
+        )
 
     def Relicnear(self, player):
 
@@ -201,9 +278,15 @@ class ArenaDoor:
 
         x, y = camera.apply(self.Notex, self.Notey)
         pg.draw.ellipse(screen, (24, 25, 38), (x - 11, y - 2, 25, 13))
-        pg.draw.polygon(screen, (205, 171, 126), [(x - 10, y - 7), (x + 9, y - 9), (x + 13, y + 4), (x - 7, y + 8)])
+        pg.draw.polygon(
+            screen,
+            (205, 171, 126),
+            [(x - 10, y - 7), (x + 9, y - 9), (x + 13, y + 4), (x - 7, y + 8)],
+        )
         for offset in (-4, 0, 4):
-            pg.draw.line(screen, (108, 78, 69), (x - 5, y + offset), (x + 6, y + offset - 2), 1)
+            pg.draw.line(
+                screen, (108, 78, 69), (x - 5, y + offset), (x + 6, y + offset - 2), 1
+            )
 
     def render(self, screen, camera):
 
@@ -220,7 +303,9 @@ class ArenaDoor:
                 pg.draw.rect(door, (122, 116, 128), (side + offset, 10, 21, 4))
         amount = round(self.Halfopening * (1 - self.progress))
         if amount:
-            door.blit(self.panel, (Leftedge, 4), (self.Halfopening - amount, 0, amount, 60))
+            door.blit(
+                self.panel, (Leftedge, 4), (self.Halfopening - amount, 0, amount, 60)
+            )
             right = pg.transform.flip(self.panel, True, False)
             door.blit(right, (Rightedge - amount, 4), (0, 0, amount, 60))
         for post in (Leftedge, Rightedge):
@@ -238,9 +323,16 @@ class ArenaArt:
     def __init__(self, rooms, Imagefolder):
 
         folder = Imagefolder / "ArenaRelics"
-        self.doors = [ArenaDoor(name, x, y, vertical, inside, folder) for name, x, y, vertical, inside in ARENADOORS]
+        self.doors = [
+            ArenaDoor(name, x, y, vertical, inside, folder)
+            for name, x, y, vertical, inside in ARENADOORS
+        ]
         self.relics = [door.relic for door in self.doors]
-        self.rooms = [(name, rect) for name, region, rect in rooms if any(name == arena for arena, _, _ in PALETTES)]
+        self.rooms = [
+            (name, rect)
+            for name, region, rect in rooms
+            if any(name == arena for arena, _, _ in PALETTES)
+        ]
         self.partitions = []
         for x, y, Offsetx, Offsety, width, height in PARTITIONS:
             for side in (-1, 1):
@@ -257,7 +349,11 @@ class ArenaArt:
             light = pg.Surface((600, 440), pg.SRCALPHA)
             for radius in range(215, 16, -5):
                 strength = round(45 * (1 - radius / 220) ** 1.4)
-                pg.draw.ellipse(light, (*metal, strength), (300 - radius * 1.35, 220 - radius, radius * 2.7, radius * 2))
+                pg.draw.ellipse(
+                    light,
+                    (*metal, strength),
+                    (300 - radius * 1.35, 220 - radius, radius * 2.7, radius * 2),
+                )
             self.lights.append(light)
         self.Fogmask = None
         self.Revealedroom = None
@@ -267,7 +363,10 @@ class ArenaArt:
 
         for door in self.doors:
             if enemies is not None:
-                door.cleared = not any(enemy.name == door.Bossname and enemy.Currenthp > 0 for enemy in enemies)
+                door.cleared = not any(
+                    enemy.name == door.Bossname and enemy.Currenthp > 0
+                    for enemy in enemies
+                )
             door.update(dt, player)
         for name, rect in self.rooms:
             if rect.inflate(100, 100).collidepoint(player.x, player.y):
@@ -315,7 +414,11 @@ class ArenaArt:
         mask.fill((255, 255, 255, 255))
         for name, region, rect in Roomfloors:
             if name == self.Revealedroom:
-                pg.draw.rect(mask, (255, 255, 255, opacity), pg.Rect(camera.apply(rect.x, rect.y), rect.size))
+                pg.draw.rect(
+                    mask,
+                    (255, 255, 255, opacity),
+                    pg.Rect(camera.apply(rect.x, rect.y), rect.size),
+                )
         fog.blit(mask, (0, 0), special_flags=pg.BLEND_RGBA_MIN)
 
     def Hidebeyonddoors(self, fog, camera, player):
@@ -355,9 +458,25 @@ class ArenaArt:
                     left = max(0, offset)
                     width = min(face.width, offset + 24) - left
                     if width > 0:
-                        pg.draw.rect(screen, (83 + course * 3, 80 + course * 3, 103 + course * 2), (face.x + left, y, width, 13))
-                        pg.draw.line(screen, (117, 113, 133), (face.x + left, y), (face.x + left + width - 1, y), 2)
-            pg.draw.line(screen, (42, 41, 59), (face.left, face.bottom - 3), (face.right - 1, face.bottom - 3), 5)
+                        pg.draw.rect(
+                            screen,
+                            (83 + course * 3, 80 + course * 3, 103 + course * 2),
+                            (face.x + left, y, width, 13),
+                        )
+                        pg.draw.line(
+                            screen,
+                            (117, 113, 133),
+                            (face.x + left, y),
+                            (face.x + left + width - 1, y),
+                            2,
+                        )
+            pg.draw.line(
+                screen,
+                (42, 41, 59),
+                (face.left, face.bottom - 3),
+                (face.right - 1, face.bottom - 3),
+                5,
+            )
         ticks = pg.time.get_ticks() / 1000
         for name, room in self.rooms:
             region = next(i for i, values in enumerate(PALETTES) if values[0] == name)

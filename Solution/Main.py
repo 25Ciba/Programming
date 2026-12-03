@@ -1,7 +1,7 @@
 import pygame as pg
 from Classes import Player, EnemyManager, Camera, Map, MAP_WIDTH, MAP_HEIGHT
 
-# Start Pygame
+
 pg.init()
 WIDTH = 1200
 HEIGHT = 800
@@ -18,10 +18,10 @@ game_map = Map()
 player = Player(screen)
 enemy_manager = EnemyManager(screen, player, game_map)
 camera = Camera(screen, MAP_WIDTH, MAP_HEIGHT)
-message = "WASD / arrow keys: move | left click: attack | right click: block | space: dash | E: read | M: map"
+message = "WASD | Space: Dash | E: Interact | M: map"
 message_timer = 6.0
 
-# Make the mist once. The clear part follows the player.
+
 vision = player.pvisionRadius()
 fog_radius = vision + 150
 mist = pg.Surface((fog_radius * 2, fog_radius * 2), pg.SRCALPHA)
@@ -31,7 +31,7 @@ for radius in range(fog_radius, vision - 1, -1):
     pg.draw.circle(mist, (11, 14, 24, int(240 * fade)), (fog_radius, fog_radius), radius)
 fog_surface = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
 
-# Main game loop
+
 while running:
     dt = min(clock.tick(60) / 1000, 0.05)
     for event in pg.event.get():
@@ -59,7 +59,7 @@ while running:
                     message = "Block!"
                     message_timer = 0.6
 
-    # Update the game objects
+    # Update game objects
     if not show_map:
         player.update(dt)
         game_map.gate.update(dt, player)
@@ -109,7 +109,7 @@ while running:
 
     readable = game_map.ruins_art.nearby_readable(player)
     if message_timer <= 0 and readable:
-        prompt = small_font.render(f"E   {readable[0]}", True, (241, 213, 157))
+        prompt = small_font.render(f"E{readable[0]}", True, (241, 213, 157))
         screen.blit(prompt, prompt.get_rect(midbottom=(WIDTH // 2, HEIGHT - 18)))
 
     if message_timer > 0:
@@ -118,7 +118,7 @@ while running:
         pg.draw.rect(screen, (20, 24, 34), message_box)
         screen.blit(message_text, message_text.get_rect(center=message_box.center))
 
-    # Tellsyou the location of where you are on the map
+    # Location on the map
     location = small_font.render(game_map.location_name(player.x, player.y), True, (238, 242, 247))
     location_box = location.get_rect(topright=(WIDTH - 24, 24))
     pg.draw.rect(screen, (20, 24, 34), location_box.inflate(20, 12))
@@ -127,7 +127,6 @@ while running:
     if show_map:
         game_map.render_overview(screen, player, small_font)
 
-    # Show the finished frame
     pg.display.flip()
 
 pg.quit()

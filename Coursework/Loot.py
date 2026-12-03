@@ -6,8 +6,15 @@ from Menus import KEYS, Keyname
 from Store import PRICES
 from Items import ITEMS, LOOTSETS, Bestheal, Itemicon
 
-
-CATEGORIES = ("Armour", "Weapons", "Shields", "Potions", "Talismans", "Misc", "Fragment")
+CATEGORIES = (
+    "Armour",
+    "Weapons",
+    "Shields",
+    "Potions",
+    "Talismans",
+    "Misc",
+    "Fragment",
+)
 ITEMCATEGORIES = {
     "Primordial Instrument Blueprint": "Fragment",
     "Piano Fragment": "Fragment",
@@ -15,7 +22,7 @@ ITEMCATEGORIES = {
     "Flute Fragment": "Fragment",
     "Cello Fragment": "Fragment",
     "Harp Fragment": "Fragment",
-    "Violin Fragment": "Fragment"
+    "Violin Fragment": "Fragment",
 }
 
 
@@ -25,7 +32,11 @@ VISIBLEITEMS = 6
 
 def Inventoryitems(inventory, category):
 
-    return [(item, count) for item, count in inventory.items() if ITEMCATEGORIES.get(item, "Misc") == CATEGORIES[category]]
+    return [
+        (item, count)
+        for item, count in inventory.items()
+        if ITEMCATEGORIES.get(item, "Misc") == CATEGORIES[category]
+    ]
 
 
 def Itemrow(box, index):
@@ -38,13 +49,29 @@ def Makechests(screen, Gamemap, player):
     chests = [Chest(screen, 11060, 8650, [("Crimson Flask", 3)])]
     for index, loot in enumerate(LOOTSETS):
         region = index // 5 + 1
-        rooms = [(name, rect) for name, number, rect in Gamemap.rooms if number == region]
+        rooms = [
+            (name, rect) for name, number, rect in Gamemap.rooms if number == region
+        ]
         name, room = rooms[index % 5]
-        offsets = [(180, 120), (-180, 120), (180, -120), (-180, -120), (0, 210), (0, -210), (0, 0)]
-        offsets.extend((x, y) for x in range(-room.width // 2 + 100, room.width // 2 - 80, 120) for y in range(-room.height // 2 + 100, room.height // 2 - 80, 120))
+        offsets = [
+            (180, 120),
+            (-180, 120),
+            (180, -120),
+            (-180, -120),
+            (0, 210),
+            (0, -210),
+            (0, 0),
+        ]
+        offsets.extend(
+            (x, y)
+            for x in range(-room.width // 2 + 100, room.width // 2 - 80, 120)
+            for y in range(-room.height // 2 + 100, room.height // 2 - 80, 120)
+        )
         for dx, dy in offsets:
             x, y = room.centerx + dx, room.centery + dy
-            if Gamemap.Locationname(x, y).endswith(name) and Gamemap.Canmovecircle(x, y, player.size):
+            if Gamemap.Locationname(x, y).endswith(name) and Gamemap.Canmovecircle(
+                x, y, player.size
+            ):
                 chests.append(Chest(screen, x, y, loot))
                 break
     return chests
@@ -104,11 +131,15 @@ class Chest:
         pg.draw.rect(self.screen, (34, 23, 35), base)
         pg.draw.rect(self.screen, (110, 58, 53), base.inflate(-6, -6))
         for side in (-1, 1):
-            pg.draw.rect(self.screen, (165, 113, 69), (x + side * 17 - 2, y - 12, 4, 17))
+            pg.draw.rect(
+                self.screen, (165, 113, 69), (x + side * 17 - 2, y - 12, 4, 17)
+            )
         Lidy = y - 31 if self.Isopen else y - 22
         pg.draw.rect(self.screen, (34, 23, 35), (x - 23, Lidy, 46, 14))
         pg.draw.rect(self.screen, (150, 85, 65), (x - 20, Lidy + 3, 40, 7))
-        pg.draw.line(self.screen, (208, 150, 94), (x - 19, Lidy + 3), (x + 19, Lidy + 3), 2)
+        pg.draw.line(
+            self.screen, (208, 150, 94), (x - 19, Lidy + 3), (x + 19, Lidy + 3), 2
+        )
         if self.Isopen:
             pg.draw.rect(self.screen, (49, 29, 44), (x - 16, y - 17, 32, 8))
         else:
@@ -118,8 +149,16 @@ class Chest:
 
 def Nearbychest(chests, player):
 
-    close = [chest for chest in chests if math.hypot(chest.x - player.x, chest.y - player.y) <= 82]
-    return min(close, key=lambda chest: math.hypot(chest.x - player.x, chest.y - player.y), default=None)
+    close = [
+        chest
+        for chest in chests
+        if math.hypot(chest.x - player.x, chest.y - player.y) <= 82
+    ]
+    return min(
+        close,
+        key=lambda chest: math.hypot(chest.x - player.x, chest.y - player.y),
+        default=None,
+    )
 
 
 def Categorytab(box, index):
@@ -141,9 +180,17 @@ ICONS = [
     ["0011100", "0011100", "0001000", "0011100", "0110110", "0111110", "0011100"],
     ["0011100", "0100010", "0011100", "0110110", "1101011", "0110110", "0011100"],
     ["0111110", "0101011", "0100011", "0111011", "0100011", "0101011", "0111110"],
-    ["0001100", "0011100", "0111110", "1101111", "0111110", "0011100", "0010000"]
+    ["0001100", "0011100", "0111110", "1101111", "0111110", "0011100", "0010000"],
 ]
-ICONCOLOURS = [(181, 165, 193), (208, 190, 160), (143, 178, 198), (202, 124, 147), (171, 145, 217), (203, 168, 121), (224, 181, 113)]
+ICONCOLOURS = [
+    (181, 165, 193),
+    (208, 190, 160),
+    (143, 178, 198),
+    (202, 124, 147),
+    (171, 145, 217),
+    (203, 168, 121),
+    (224, 181, 113),
+]
 
 
 def Pixelicon(screen, index, center):
@@ -152,7 +199,9 @@ def Pixelicon(screen, index, center):
     for row, line in enumerate(ICONS[index]):
         for col, pixel in enumerate(line):
             if pixel == "1":
-                pg.draw.rect(screen, ICONCOLOURS[index], (x - 7 + col * 2, y - 7 + row * 2, 2, 2))
+                pg.draw.rect(
+                    screen, ICONCOLOURS[index], (x - 7 + col * 2, y - 7 + row * 2, 2, 2)
+                )
 
 
 @lru_cache(maxsize=4)
@@ -167,11 +216,22 @@ def Equipmenttile(size):
     pg.draw.rect(tile, (72, 60, 54, 238), tile.get_rect(), 1)
     pg.draw.line(tile, (164, 136, 98, 235), (5, 1), (size - 6, 1))
     pg.draw.line(tile, (109, 86, 69, 230), (5, size - 2), (size - 6, size - 2))
-    for x, y, dx, dy in [(2, 2, 1, 1), (size - 3, 2, -1, 1), (2, size - 3, 1, -1), (size - 3, size - 3, -1, -1)]:
-        pg.draw.lines(tile, (169, 137, 91, 235), False, [(x + dx * 5, y), (x, y), (x, y + dy * 5)])
+    for x, y, dx, dy in [
+        (2, 2, 1, 1),
+        (size - 3, 2, -1, 1),
+        (2, size - 3, 1, -1),
+        (size - 3, size - 3, -1, -1),
+    ]:
+        pg.draw.lines(
+            tile, (169, 137, 91, 235), False, [(x + dx * 5, y), (x, y), (x, y + dy * 5)]
+        )
     center = size // 2
     for y in (2, size - 3):
-        pg.draw.polygon(tile, (179, 148, 103, 235), [(center - 3, y), (center, y - 2), (center + 3, y), (center, y + 2)])
+        pg.draw.polygon(
+            tile,
+            (179, 148, 103, 235),
+            [(center - 3, y), (center, y - 2), (center + 3, y), (center, y + 2)],
+        )
     return tile
 
 
@@ -191,10 +251,16 @@ def Drawinventory(screen, inventory, category, Selecteditem, player):
     for x in (box.left + 4, box.right - 11):
         for y in (box.top + 4, box.bottom - 11):
             pg.draw.rect(screen, (166, 130, 87), (x, y, 7, 7), 1)
-    screen.blit(title.render("Inventory", True, (223, 199, 155)), (box.x + 20, box.y + 16))
-    close = small.render(f"{Keyname(KEYS['Inventory'])} / Esc to close", True, (178, 157, 165))
+    screen.blit(
+        title.render("Inventory", True, (223, 199, 155)), (box.x + 20, box.y + 16)
+    )
+    close = small.render(
+        f"{Keyname(KEYS['Inventory'])} / Esc to close", True, (178, 157, 165)
+    )
     screen.blit(close, close.get_rect(topright=(box.right - 23, box.y + 27)))
-    pg.draw.line(screen, (86, 67, 65), (box.x + 18, box.y + 55), (box.right - 18, box.y + 55))
+    pg.draw.line(
+        screen, (86, 67, 65), (box.x + 18, box.y + 55), (box.right - 18, box.y + 55)
+    )
     for index, name in enumerate(CATEGORIES):
         tab = Categorytab(box, index)
         selected = index == category
@@ -204,16 +270,24 @@ def Drawinventory(screen, inventory, category, Selecteditem, player):
         label = Labelfont.render(name, True, GOLD if selected else TEXT)
         screen.blit(label, label.get_rect(center=(tab.centerx, tab.y + 37)))
         if selected:
-            pg.draw.line(screen, (196, 151, 93), (tab.x + 10, tab.bottom - 4), (tab.right - 11, tab.bottom - 4))
+            pg.draw.line(
+                screen,
+                (196, 151, 93),
+                (tab.x + 10, tab.bottom - 4),
+                (tab.right - 11, tab.bottom - 4),
+            )
     items = Inventoryitems(inventory, category)
     details = pg.Rect(box.x + 391, box.y + 128, 267, 282)
     pg.draw.rect(screen, (28, 23, 34), details)
     pg.draw.rect(screen, (73, 55, 59), details, 1)
     if not items:
-        screen.blit(body.render("This category is empty.", True, (181, 156, 174)), (box.x + 24, box.y + 144))
+        screen.blit(
+            body.render("This category is empty.", True, (181, 156, 174)),
+            (box.x + 24, box.y + 144),
+        )
         return
     start = max(0, Selecteditem - VISIBLEITEMS + 1)
-    for index, (item, count) in enumerate(items[start:start + VISIBLEITEMS]):
+    for index, (item, count) in enumerate(items[start : start + VISIBLEITEMS]):
         row = Itemrow(box, index)
         selected = start + index == Selecteditem
         pg.draw.rect(screen, (55, 41, 51) if selected else (30, 25, 36), row)
@@ -223,8 +297,15 @@ def Drawinventory(screen, inventory, category, Selecteditem, player):
         screen.blit(icon, icon.get_rect(center=(row.x + 22, row.centery)))
         label = Labelfont.render(item, True, TEXT)
         screen.blit(label, label.get_rect(midleft=(row.x + 45, row.centery)))
-        equipped = item in (player.Mainhand, player.Offhand, player.armour, player.charm)
-        amount = small.render("EQUIPPED" if equipped else f"x{count}", True, (209, 172, 119))
+        equipped = item in (
+            player.Mainhand,
+            player.Offhand,
+            player.armour,
+            player.charm,
+        )
+        amount = small.render(
+            "EQUIPPED" if equipped else f"x{count}", True, (209, 172, 119)
+        )
         screen.blit(amount, amount.get_rect(midright=(row.right - 9, row.centery)))
     item = items[Selecteditem][0]
     icon = pg.transform.smoothscale(Itemicon(item), (62, 62))
@@ -234,11 +315,22 @@ def Drawinventory(screen, inventory, category, Selecteditem, player):
     screen.blit(icon, icon.get_rect(center=slot.center))
     heading = body.render(item, True, (231, 211, 172))
     screen.blit(heading, heading.get_rect(midtop=(details.centerx, details.y + 98)))
-    pg.draw.line(screen, (81, 62, 64), (details.x + 13, details.y + 121), (details.right - 13, details.y + 121))
+    pg.draw.line(
+        screen,
+        (81, 62, 64),
+        (details.x + 13, details.y + 121),
+        (details.right - 13, details.y + 121),
+    )
     info = ITEMS.get(item)
     if info:
         group, form, colour, power, affinity, lore = info
-        stat = {"Weapons": f"{power} attack", "Armour": f"+{power} defence", "Shields": f"{power} guard rating", "Talismans": f"+{power} attack", "Potions": f"Up to {power} HP"}.get(group, "Lore")
+        stat = {
+            "Weapons": f"{power} attack",
+            "Armour": f"+{power} defence",
+            "Shields": f"{power} guard rating",
+            "Talismans": f"+{power} attack",
+            "Potions": f"Up to {power} HP",
+        }.get(group, "Lore")
         if affinity:
             stat += "  /  " + affinity
     else:
@@ -246,7 +338,9 @@ def Drawinventory(screen, inventory, category, Selecteditem, player):
         if item.endswith(" Fragment"):
             lore = "A piece of the instrument described by the Overture Keeper's blueprint."
         else:
-            lore = "Plans for a single instrument made from the six Ultra Boss fragments."
+            lore = (
+                "Plans for a single instrument made from the six Ultra Boss fragments."
+            )
     screen.blit(small.render(stat, True, GOLD), (details.x + 13, details.y + 134))
     line = ""
     lines = []
@@ -259,18 +353,26 @@ def Drawinventory(screen, inventory, category, Selecteditem, player):
             line = joined
     lines.append(line)
     for index, line in enumerate(lines):
-        screen.blit(small.render(line, True, TEXT), (details.x + 13, details.y + 162 + index * 18))
+        screen.blit(
+            small.render(line, True, TEXT),
+            (details.x + 13, details.y + 162 + index * 18),
+        )
     if item in PRICES:
         _, Buyprice, Sellprice, level = PRICES[item]
         if item in ITEMS:
             label = f"Buy {Buyprice}  /  Sell {Sellprice}  /  Lv {level}"
         else:
             label = "Story reward"
-        screen.blit(small.render(label, True, (184, 156, 143)), (details.x+13, details.bottom-26))
+        screen.blit(
+            small.render(label, True, (184, 156, 143)),
+            (details.x + 13, details.bottom - 26),
+        )
     status = small.render(f"{Selecteditem + 1} / {len(items)}", True, (176, 155, 163))
     screen.blit(status, status.get_rect(bottomright=(box.right - 20, box.bottom - 15)))
     Helptext = "Enter  Equip / drink     Up / Down  Select"
-    screen.blit(small.render(Helptext, True, (181, 156, 174)), (box.x + 20, box.bottom - 29))
+    screen.blit(
+        small.render(Helptext, True, (181, 156, 174)), (box.x + 20, box.bottom - 29)
+    )
 
 
 def Drawhandhud(screen, font, player, inventory):
@@ -278,7 +380,12 @@ def Drawhandhud(screen, font, player, inventory):
     potion = Bestheal(inventory, max(1, player.Maxhp - player.Currenthp))
     size = 62
     x, y = 19, screen.get_height() - 197
-    slots = [(None, 1, 0), (player.Offhand, 0, 1), (player.Mainhand, 2, 1), (potion, 1, 2)]
+    slots = [
+        (None, 1, 0),
+        (player.Offhand, 0, 1),
+        (player.Mainhand, 2, 1),
+        (potion, 1, 2),
+    ]
     for item, column, row in slots:
         rect = pg.Rect(x + column * 64, y + row * 61, size, size)
         tile = pg.Surface(rect.size, pg.SRCALPHA)
@@ -293,4 +400,6 @@ def Drawhandhud(screen, font, player, inventory):
             screen.blit(hint, hint.get_rect(bottomleft=(rect.x + 6, rect.bottom - 4)))
             if potion:
                 count = font.render(str(inventory[potion]), True, (247, 227, 184))
-                screen.blit(count, count.get_rect(bottomright=(rect.right - 6, rect.bottom - 4)))
+                screen.blit(
+                    count, count.get_rect(bottomright=(rect.right - 6, rect.bottom - 4))
+                )

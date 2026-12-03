@@ -3,7 +3,13 @@ import random
 import math
 from BossArena import ArenaArt
 from MobMotion import Facingrow, Mobframes
-from BossMotion import Loadbosssteps, Originalkeepersteps, Bossposeoffset, Bosspixelframe, Bossidleframes
+from BossMotion import (
+    Loadbosssteps,
+    Originalkeepersteps,
+    Bossposeoffset,
+    Bosspixelframe,
+    Bossidleframes,
+)
 from Violin import ViolinArt, VIOLINHABITATS
 from Harp import HarpArt, HARPHABITATS
 from Cello import CelloArt, CELLOHABITATS
@@ -28,9 +34,13 @@ MAPHEIGHT = WORLDHEIGHT
 
 ###
 
+
 def Loadenemyanimation(Slimenumber, action, scale=128):
 
-    path = IMAGEFOLDER / f"Enemy/Slime{Slimenumber}/With_shadow/Slime{Slimenumber}_{action}_with_shadow.png"
+    path = (
+        IMAGEFOLDER
+        / f"Enemy/Slime{Slimenumber}/With_shadow/Slime{Slimenumber}_{action}_with_shadow.png"
+    )
     sheet = pg.image.load(path).convert_alpha()
     Framesize = 64
     Framesbydirection = []
@@ -43,13 +53,15 @@ def Loadenemyanimation(Slimenumber, action, scale=128):
         Framesbydirection.append(Rowframes)
     return Framesbydirection
 
-#================================================
 
-#Map
-
-#================================================
+# ================================================
 
 # Map
+
+# ================================================
+
+# Map
+
 
 class Map:
 
@@ -70,7 +82,14 @@ class Map:
             rect = pg.Rect(x, y, width, height)
             self.rooms.append((name, region, rect))
             shape = (len(self.rooms) + region) % 4
-            if name in ("Overture Arena", "Resonance Arena", "Flute Hall", "Cello Amphitheatre", "Harp Chamber", "Performance Hall"):
+            if name in (
+                "Overture Arena",
+                "Resonance Arena",
+                "Flute Hall",
+                "Cello Amphitheatre",
+                "Harp Chamber",
+                "Performance Hall",
+            ):
                 shape = 1
             for floor in self.Roomshape(rect, shape):
                 self.Roomfloors.append((name, region, floor))
@@ -132,25 +151,27 @@ class Map:
             # Stepped oval.
             return [
                 pg.Rect(x + Insetx * 2, y, width - Insetx * 4, height),
-                pg.Rect(x + Insetx, y + Insety // 2, width - Insetx * 2, height - Insety),
-                pg.Rect(x, y + Insety * 2, width, height - Insety * 4)
+                pg.Rect(
+                    x + Insetx, y + Insety // 2, width - Insetx * 2, height - Insety
+                ),
+                pg.Rect(x, y + Insety * 2, width, height - Insety * 4),
             ]
         if shape == 1:
             # Wide middle with clipped corners.
             return [
                 pg.Rect(x + Insetx, y, width - Insetx * 2, height),
-                pg.Rect(x, y + Insety, width, height - Insety * 2)
+                pg.Rect(x, y + Insety, width, height - Insety * 2),
             ]
         if shape == 2:
             # Offset chambers, with a notch in opposite corners.
             return [
                 pg.Rect(x, y, width - Insetx, height - Insety),
-                pg.Rect(x + Insetx, y + Insety, width - Insetx, height - Insety)
+                pg.Rect(x + Insetx, y + Insety, width - Insetx, height - Insety),
             ]
         # Broad lower chamber with a narrow upper end.
         return [
             pg.Rect(x + Insetx, y, width - Insetx * 2, height),
-            pg.Rect(x, y + Insety * 2, width, height - Insety * 3)
+            pg.Rect(x, y + Insety * 2, width, height - Insety * 3),
         ]
 
     #
@@ -319,7 +340,10 @@ class Map:
     def Addruinsedges(self, rect, edges):
 
         # Group exposed floor boundaries into continuous wall runs.
-        for side, boundary, outside in [("north", rect.top, rect.top - 1), ("south", rect.bottom, rect.bottom)]:
+        for side, boundary, outside in [
+            ("north", rect.top, rect.top - 1),
+            ("south", rect.bottom, rect.bottom),
+        ]:
             start = None
             for x in range(rect.left, rect.right + 1):
                 exposed = x < rect.right and not self.Iswalkable(x, outside)
@@ -328,7 +352,10 @@ class Map:
                 if not exposed and start is not None:
                     edges.append((start, boundary, x - start, side))
                     start = None
-        for side, boundary, outside in [("west", rect.left, rect.left - 1), ("east", rect.right, rect.right)]:
+        for side, boundary, outside in [
+            ("west", rect.left, rect.left - 1),
+            ("east", rect.right, rect.right),
+        ]:
             start = None
             for y in range(rect.top, rect.bottom + 1):
                 exposed = y < rect.bottom and not self.Iswalkable(outside, y)
@@ -340,13 +367,15 @@ class Map:
 
     #
 
-#================================================
+
+# ================================================
 
 # Player
 
-#================================================
+# ================================================
 
 # Player
+
 
 class Player(pg.sprite.Sprite):
 
@@ -420,8 +449,12 @@ class Player(pg.sprite.Sprite):
     def Directionkeys(self):
 
         keys = pg.key.get_pressed()
-        dx = int(held(keys, "Move right", pg.K_RIGHT)) - int(held(keys, "Move left", pg.K_LEFT))
-        dy = int(held(keys, "Move down", pg.K_DOWN)) - int(held(keys, "Move up", pg.K_UP))
+        dx = int(held(keys, "Move right", pg.K_RIGHT)) - int(
+            held(keys, "Move left", pg.K_LEFT)
+        )
+        dy = int(held(keys, "Move down", pg.K_DOWN)) - int(
+            held(keys, "Move up", pg.K_UP)
+        )
         return dx, dy
 
     #
@@ -438,7 +471,9 @@ class Player(pg.sprite.Sprite):
 
     def Begindash(self):
 
-        if self.powers and (self.powers.familiar is not None or self.powers.active("Stab")):
+        if self.powers and (
+            self.powers.familiar is not None or self.powers.active("Stab")
+        ):
             return False
 
         if self.Dashcooldown > 0 or self.Dashtime > 0 or self.Blocktime > 0:
@@ -461,7 +496,9 @@ class Player(pg.sprite.Sprite):
 
     def keybinds(self, dt, Gamemap):
 
-        if self.powers and (self.powers.familiar is not None or self.powers.active("Stab")):
+        if self.powers and (
+            self.powers.familiar is not None or self.powers.active("Stab")
+        ):
             self.moving = False
             self.Settlestride(dt)
             return
@@ -502,8 +539,9 @@ class Player(pg.sprite.Sprite):
 
     def Movementframe(self):
 
-        return self.art.Movementframe(self.facing, self.Walkdistance, self.stride, self.Idletime)
-
+        return self.art.Movementframe(
+            self.facing, self.Walkdistance, self.stride, self.Idletime
+        )
 
     #
 
@@ -545,7 +583,9 @@ class Player(pg.sprite.Sprite):
 
         if not Gamemap.Canmovecircle(x, y, self.size):
             return False
-        if hasattr(Gamemap, "Arenaart") and not Gamemap.Arenaart.Allowscrossing(self, x, y):
+        if hasattr(Gamemap, "Arenaart") and not Gamemap.Arenaart.Allowscrossing(
+            self, x, y
+        ):
             return False
         Oldoverlap = 0
         Newoverlap = 0
@@ -563,7 +603,7 @@ class Player(pg.sprite.Sprite):
         # Let the Rogue back out if an enemy is already overlapping.
         return Newoverlap == 0 or Newoverlap < Oldoverlap
 
-    # An existing overlap must get smaller. New overlaps still block movement.
+        # An existing overlap must get smaller. New overlaps still block movement.
         return Newoverlap == 0 or Newoverlap < Oldoverlap
 
     #
@@ -573,7 +613,15 @@ class Player(pg.sprite.Sprite):
         _, _, crouch, glide = self.art.poses[self.facing]
         x, y = camera.apply(self.x, self.y)
         frame = self.Movementframe()
-        for position, direction, remaining, damage, colour, targets, Gamemap in self.shots:
+        for (
+            position,
+            direction,
+            remaining,
+            damage,
+            colour,
+            targets,
+            Gamemap,
+        ) in self.shots:
             point = pg.Vector2(camera.apply(position.x, position.y))
             pg.draw.line(self.screen, colour, point - direction * 12, point, 3)
         if self.Dashtime > 0:
@@ -586,7 +634,13 @@ class Player(pg.sprite.Sprite):
                 px, py = camera.apply(Worldx, Worldy)
                 start = pg.Vector2(px, py) + side * ((i % 3) - 1) * 9
                 end = start - self.Dashdirection * (14 + i * 4)
-                pg.draw.line(self.screen, (73 + i * 12, 74 + i * 10, 110 + i * 13), start, end, 2 + i // 3)
+                pg.draw.line(
+                    self.screen,
+                    (73 + i * 12, 74 + i * 10, 110 + i * 13),
+                    start,
+                    end,
+                    2 + i // 3,
+                )
         elif self.Blocktime > 0 or (self.powers and self.powers.active("Sneak")):
             frame = crouch
         elif self.Attackanimationtime > 0:
@@ -600,11 +654,15 @@ class Player(pg.sprite.Sprite):
             frame = self.art.Heldgear(frame, self.Attackfacing, None, self.Offhand)
             self.screen.blit(frame, frame.get_rect(center=(x, y)))
             return
-        frame = self.art.Heldgear(frame, self.facing, self.Mainhand, self.Offhand, self.Blocktime > 0)
+        frame = self.art.Heldgear(
+            frame, self.facing, self.Mainhand, self.Offhand, self.Blocktime > 0
+        )
         self.screen.blit(frame, frame.get_rect(midbottom=(x, y + 24)))
         if self.Blocktime > 0:
             direction = pg.Vector2(DIRECTIONS[self.facing]).normalize()
-            self.art.guard(self.screen, x, y, direction, 1 - self.Blocktime / self.Blockduration)
+            self.art.guard(
+                self.screen, x, y, direction, 1 - self.Blocktime / self.Blockduration
+            )
 
     #
 
@@ -624,9 +682,9 @@ class Player(pg.sprite.Sprite):
             return 0
         Damagemultiplier = self.Maxhp / (self.Maxhp + self.defence)
         if self.powers and self.powers.familiar is not None:
-            Damagemultiplier *= .6
+            Damagemultiplier *= 0.6
         if self.powers and self.powers.active("Buff"):
-            Damagemultiplier *= .75
+            Damagemultiplier *= 0.75
         Actualdamage = max(1, round(Incomingdamage * Damagemultiplier))
         if self.Blocktime > 0:
             Actualdamage = max(1, round(Actualdamage * self.Guardmultiplier))
@@ -654,7 +712,15 @@ class Player(pg.sprite.Sprite):
 
     def Attackenemies(self, enemies, Gamemap=None, target=None):
 
-        if self.Dashtime > 0 or self.Blocktime > 0 or (self.powers and self.powers.familiar is not None and not self.Usesrangedweapon()):
+        if (
+            self.Dashtime > 0
+            or self.Blocktime > 0
+            or (
+                self.powers
+                and self.powers.familiar is not None
+                and not self.Usesrangedweapon()
+            )
+        ):
             return
         if self.Attackstage == 1 and not self.Usesrangedweapon():
             self.Attackqueued = True
@@ -667,7 +733,12 @@ class Player(pg.sprite.Sprite):
                 self.Rangedaim = self.Aimdirection(target)
             else:
                 self.Rangedaim = pg.Vector2(DIRECTIONS[self.facing]).normalize()
-            self.Attackfacing = max(range(len(DIRECTIONS)), key=lambda index: self.Rangedaim.dot(pg.Vector2(DIRECTIONS[index]).normalize()))
+            self.Attackfacing = max(
+                range(len(DIRECTIONS)),
+                key=lambda index: self.Rangedaim.dot(
+                    pg.Vector2(DIRECTIONS[index]).normalize()
+                ),
+            )
             self.facing = self.Attackfacing
         self.Attacktargets = enemies
         self.Attackmap = Gamemap
@@ -689,17 +760,41 @@ class Player(pg.sprite.Sprite):
         if self.powers and self.powers.active("True Strike"):
             target = self.powers.marked
             self.powers.effects.pop("True Strike")
-            if target and target.Currenthp > 0 and math.hypot(target.x - self.x, target.y - self.y) <= 650:
+            if (
+                target
+                and target.Currenthp > 0
+                and math.hypot(target.x - self.x, target.y - self.y) <= 650
+            ):
                 self.powers.hit(target, self.attack)
-                self.powers.Casttrails.append((pg.Vector2(self.x, self.y), pg.Vector2(target.x, target.y), (228, 188, 131), .27, .27))
+                self.powers.Casttrails.append(
+                    (
+                        pg.Vector2(self.x, self.y),
+                        pg.Vector2(target.x, target.y),
+                        (228, 188, 131),
+                        0.27,
+                        0.27,
+                    )
+                )
                 return
         if self.Usesrangedweapon():
             direction = self.Rangedaim
             position = pg.Vector2(self.x, self.y)
-            self.shots.append((position, direction, self.Attackrange, self.attack + (ITEMS[self.charm][3] if self.charm else 0), ITEMS[self.Mainhand][2], self.Attacktargets, self.Attackmap))
+            self.shots.append(
+                (
+                    position,
+                    direction,
+                    self.Attackrange,
+                    self.attack + (ITEMS[self.charm][3] if self.charm else 0),
+                    ITEMS[self.Mainhand][2],
+                    self.Attacktargets,
+                    self.Attackmap,
+                )
+            )
             return
         start = pg.Vector2(self.x, self.y)
-        for enemy in self.Meleetargets(self.Attacktargets, start, direction, self.Attackrange, self.Attackmap):
+        for enemy in self.Meleetargets(
+            self.Attacktargets, start, direction, self.Attackrange, self.Attackmap
+        ):
             damage = self.attack + (ITEMS[self.charm][3] if self.charm else 0)
             if self.Attackstage != 1:
                 damage = max(1, damage // 2)
@@ -718,7 +813,9 @@ class Player(pg.sprite.Sprite):
                 continue
             if offset.length_squared() and direction.dot(offset.normalize()) < 0.35:
                 continue
-            if Gamemap is None or Gamemap.Clearenemypath(start.x, start.y, enemy.x, enemy.y, 4):
+            if Gamemap is None or Gamemap.Clearenemypath(
+                start.x, start.y, enemy.x, enemy.y, 4
+            ):
                 yield enemy
 
     #
@@ -726,7 +823,15 @@ class Player(pg.sprite.Sprite):
     def Updateshots(self, dt):
 
         active = []
-        for position, direction, remaining, damage, colour, targets, Gamemap in self.shots:
+        for (
+            position,
+            direction,
+            remaining,
+            damage,
+            colour,
+            targets,
+            Gamemap,
+        ) in self.shots:
             distance = min(remaining, (790 if self.clan == "Marksman" else 620) * dt)
             end = position + direction * distance
             nearest = None
@@ -745,7 +850,9 @@ class Player(pg.sprite.Sprite):
                 if along + half >= 0 and contact <= Nearestdistance:
                     nearest, Nearestdistance = enemy, contact
             impact = position + direction * Nearestdistance
-            if Gamemap and not Gamemap.Clearenemypath(position.x, position.y, impact.x, impact.y, 3):
+            if Gamemap and not Gamemap.Clearenemypath(
+                position.x, position.y, impact.x, impact.y, 3
+            ):
                 continue
             if nearest:
                 if self.powers:
@@ -753,7 +860,17 @@ class Player(pg.sprite.Sprite):
                 else:
                     nearest.Takedamage(damage)
             elif remaining > distance:
-                active.append((end, direction, remaining - distance, damage, colour, targets, Gamemap))
+                active.append(
+                    (
+                        end,
+                        direction,
+                        remaining - distance,
+                        damage,
+                        colour,
+                        targets,
+                        Gamemap,
+                    )
+                )
         self.shots = active
 
     def update(self, dt):
@@ -785,13 +902,15 @@ class Player(pg.sprite.Sprite):
         self.Blockcooldown = max(0, self.Blockcooldown - dt)
         self.Dashcooldown = max(0, self.Dashcooldown - dt)
 
-#================================================
+
+# ================================================
 
 # Camera
 
-#================================================
+# ================================================
 
 # Camera
+
 
 class Camera:
 
@@ -826,20 +945,24 @@ class Camera:
         Maxoffsetx = max(0, self.Worldwidth - self.Screenwidth)
         Maxoffsety = max(0, self.Worldheight - self.Screenheight)
         self.offset.x = max(0, min(self.offset.x, Maxoffsetx))
-        self.offset.y = max(-self.Topborder, min(self.offset.y, Maxoffsety + self.Bottomborder))
+        self.offset.y = max(
+            -self.Topborder, min(self.offset.y, Maxoffsety + self.Bottomborder)
+        )
 
     #
 
     def apply(self, x, y):
         return round(x - self.offset.x), round(y - self.offset.y)
 
-#================================================
+
+# ================================================
 
 # Projectile
 
-#================================================
+# ================================================
 
 # Projectile
+
 
 class Projectile:
 
@@ -875,18 +998,20 @@ class Projectile:
     #
 
     def Isonscreen(self):
-        return (-50 <= self.x <= MAPWIDTH + 50 and -50 <= self.y <= MAPHEIGHT + 50)
+        return -50 <= self.x <= MAPWIDTH + 50 and -50 <= self.y <= MAPHEIGHT + 50
 
-#================================================
+
+# ================================================
 
 # Enemy
 
 PIXELBOSSES = ("Piano", "Guitar", "Flute", "Cello", "Harp", "Violin")
 
 
-#================================================
+# ================================================
 
 # Enemy
+
 
 class Enemy:
     def __init__(self, screen, Enemytype, player, Gamemap=None, name=None, home=None):
@@ -902,7 +1027,15 @@ class Enemy:
         else:
             self.x, self.y = home
         self.Setstats()
-        if self.name in ("Echo Bat", "Glasswing Moth", "Rustwing Bat", "Reed Wisp", "Rosin Spirit", "Ripple Wisp", "Bowshade"):
+        if self.name in (
+            "Echo Bat",
+            "Glasswing Moth",
+            "Rustwing Bat",
+            "Reed Wisp",
+            "Rosin Spirit",
+            "Ripple Wisp",
+            "Bowshade",
+        ):
             self.size = 23
         if self.name in ("Reed Wisp", "Rosin Spirit", "Ripple Wisp", "Bowshade"):
             self.Attacktype = "projectile"
@@ -931,16 +1064,30 @@ class Enemy:
         self.Facingrow = 0
         self.Windupframes = []
         self.Deathframes = []
-        self.Directionalmob = self.home is not None and self.Enemytype in ("Common", "Strong")
+        self.Directionalmob = self.home is not None and self.Enemytype in (
+            "Common",
+            "Strong",
+        )
         if self.Directionalmob:
-            self.Idleframes, self.Runframes, self.Attackframes, self.Windupframes, self.Deathframes = Mobframes(IMAGEFOLDER, self.name)
+            (
+                self.Idleframes,
+                self.Runframes,
+                self.Attackframes,
+                self.Windupframes,
+                self.Deathframes,
+            ) = Mobframes(IMAGEFOLDER, self.name)
         self.Keeperposes = []
         self.Bosssteps = []
         self.walked = 0
         if self.Enemytype == "Overture":
             for index in range(8):
-                pose = pg.image.load(IMAGEFOLDER / "BlueGrey" / "KeeperPoses" / f"{index}.png").convert_alpha()
-                pose = pg.transform.scale(pose, (round(pose.get_width() * 2.5), round(pose.get_height() * 2.5)))
+                pose = pg.image.load(
+                    IMAGEFOLDER / "BlueGrey" / "KeeperPoses" / f"{index}.png"
+                ).convert_alpha()
+                pose = pg.transform.scale(
+                    pose,
+                    (round(pose.get_width() * 2.5), round(pose.get_height() * 2.5)),
+                )
                 self.Keeperposes.append(pose)
             self.Bosssteps = Originalkeepersteps(self.Keeperposes[0])
         if self.Enemytype in PIXELBOSSES:
@@ -960,11 +1107,21 @@ class Enemy:
             else:
                 Posescale = 1.23
             for index in range(8):
-                pose = pg.image.load(IMAGEFOLDER / Regionfolder / "BossPoses" / f"{index}.png").convert_alpha()
-                pose = pg.transform.scale(pose, (round(pose.get_width() * Posescale), round(pose.get_height() * Posescale)))
+                pose = pg.image.load(
+                    IMAGEFOLDER / Regionfolder / "BossPoses" / f"{index}.png"
+                ).convert_alpha()
+                pose = pg.transform.scale(
+                    pose,
+                    (
+                        round(pose.get_width() * Posescale),
+                        round(pose.get_height() * Posescale),
+                    ),
+                )
                 self.Keeperposes.append(pose)
             if self.Enemytype == "Guitar":
-                self.Bosssteps = Loadbosssteps(IMAGEFOLDER / "GuitarCaverns" / "BossPoses", self.Keeperposes[0])
+                self.Bosssteps = Loadbosssteps(
+                    IMAGEFOLDER / "GuitarCaverns" / "BossPoses", self.Keeperposes[0]
+                )
             if self.Enemytype == "Cello":
                 self.Bosssteps = Originalkeepersteps(self.Keeperposes[0])
             self.Keeperposes = [Bosspixelframe(pose) for pose in self.Keeperposes]
@@ -978,7 +1135,15 @@ class Enemy:
             return
         if self.home is not None:
             scale = 94
-            if self.name in ("Echo Bat", "Glasswing Moth", "Rustwing Bat", "Reed Wisp", "Rosin Spirit", "Ripple Wisp", "Bowshade"):
+            if self.name in (
+                "Echo Bat",
+                "Glasswing Moth",
+                "Rustwing Bat",
+                "Reed Wisp",
+                "Rosin Spirit",
+                "Ripple Wisp",
+                "Bowshade",
+            ):
                 scale = 66
             if self.Enemytype == "Overture":
                 scale = 138
@@ -986,9 +1151,15 @@ class Enemy:
             self.Runframes = Creatureframes(IMAGEFOLDER, self.name, "Run", scale)
             self.Attackframes = Creatureframes(IMAGEFOLDER, self.name, "Attack", scale)
         else:
-            self.Idleframes = Loadenemyanimation(self.Slimenumber, "Idle", self.Spritescale)
-            self.Runframes = Loadenemyanimation(self.Slimenumber, "Run", self.Spritescale)
-            self.Attackframes = Loadenemyanimation(self.Slimenumber, "Attack", self.Spritescale)
+            self.Idleframes = Loadenemyanimation(
+                self.Slimenumber, "Idle", self.Spritescale
+            )
+            self.Runframes = Loadenemyanimation(
+                self.Slimenumber, "Run", self.Spritescale
+            )
+            self.Attackframes = Loadenemyanimation(
+                self.Slimenumber, "Attack", self.Spritescale
+            )
 
     #
 
@@ -1074,12 +1245,16 @@ class Enemy:
         if self.projectiles:
             self.Updateprojectiles(dt)
         if self.Enemytype == "Overture":
-            if not self.Gamemap.Locationname(self.player.x, self.player.y).endswith("Overture Arena"):
+            if not self.Gamemap.Locationname(self.player.x, self.player.y).endswith(
+                "Overture Arena"
+            ):
                 self.Movetowards(self.home[0], self.home[1], dt, 3)
                 return
         elif self.home is not None:
             Playerdistance = math.hypot(self.player.x - self.x, self.player.y - self.y)
-            Homedistance = math.hypot(self.player.x - self.home[0], self.player.y - self.home[1])
+            Homedistance = math.hypot(
+                self.player.x - self.home[0], self.player.y - self.home[1]
+            )
             if self.player.clan == "Familiar":
                 detection = 1050
             else:
@@ -1108,7 +1283,15 @@ class Enemy:
             return 41, 19, 9
         if self.Enemytype == "Overture":
             return 46, 22, 8
-        if self.name in ("Echo Bat", "Glasswing Moth", "Rustwing Bat", "Reed Wisp", "Rosin Spirit", "Ripple Wisp", "Bowshade"):
+        if self.name in (
+            "Echo Bat",
+            "Glasswing Moth",
+            "Rustwing Bat",
+            "Reed Wisp",
+            "Rosin Spirit",
+            "Ripple Wisp",
+            "Bowshade",
+        ):
             return 16, 12, 0
         return round(self.size * 0.84), round(self.size * 0.64), 4
 
@@ -1145,7 +1328,9 @@ class Enemy:
             targets = (self.player,)
         for target in targets:
             overlap = self.Bodyoverlap(target.x, target.y, target.size, x, y)
-            if overlap > 0 and overlap >= self.Bodyoverlap(target.x, target.y, target.size):
+            if overlap > 0 and overlap >= self.Bodyoverlap(
+                target.x, target.y, target.size
+            ):
                 return False
         return self.Gamemap.Canmovecircle(x, y, self.Bodyradius())
 
@@ -1185,7 +1370,7 @@ class Enemy:
             self.walked += Distancemoved
 
     #
-    
+
     def Checkattack(self):
 
         distance = math.hypot(self.player.x - self.x, self.player.y - self.y)
@@ -1193,7 +1378,9 @@ class Enemy:
             return
         offset = pg.Vector2(self.player.x - self.x, self.player.y - self.y)
         if self.Enemytype == "Overture":
-            self.Movename = ["Resonance stomp", "Fork thrust", "Three-note volley"][self.strikes % 3]
+            self.Movename = ["Resonance stomp", "Fork thrust", "Three-note volley"][
+                self.strikes % 3
+            ]
             reach = [185, 280, 390][self.strikes % 3]
             self.Winduplength = [0.72, 0.65, 0.85][self.strikes % 3]
         else:
@@ -1238,7 +1425,11 @@ class Enemy:
             return
         if self.Movename == "Three-note volley":
             for angle in (-23, 0, 23):
-                self.projectiles.append(Projectile(self.screen, self.x, self.y, self.aim.rotate(angle), self.attack))
+                self.projectiles.append(
+                    Projectile(
+                        self.screen, self.x, self.y, self.aim.rotate(angle), self.attack
+                    )
+                )
         elif self.Movename == "Sonic dart":
             dart = Projectile(self.screen, self.x, self.y, self.aim, self.attack)
             if self.name == "Rosin Spirit":
@@ -1263,9 +1454,16 @@ class Enemy:
             if self.Movename == "Resonance stomp":
                 hit = distance <= 185
             elif self.Movename == "Fork thrust":
-                hit = 0 <= offset.dot(self.aim) <= 280 and abs(offset.cross(self.aim)) < 50
+                hit = (
+                    0 <= offset.dot(self.aim) <= 280
+                    and abs(offset.cross(self.aim)) < 50
+                )
             elif self.Movename == "Lunge":
-                hit = hit and offset.dot(self.aim) >= 0 and abs(offset.cross(self.aim)) < 43
+                hit = (
+                    hit
+                    and offset.dot(self.aim) >= 0
+                    and abs(offset.cross(self.aim)) < 43
+                )
             if hit and self.Canreachplayer():
                 self.player.Takedamage(self.attack)
         if self.Enemytype == "Overture":
@@ -1283,7 +1481,12 @@ class Enemy:
         steps = max(1, math.ceil(move.length() / 6))
         for _ in range(steps):
             offset = pg.Vector2(self.player.x - self.x, self.player.y - self.y)
-            if not self.Lungehit and 0 <= offset.dot(self.aim) <= 68 and abs(offset.cross(self.aim)) <= 37 and self.Canreachplayer():
+            if (
+                not self.Lungehit
+                and 0 <= offset.dot(self.aim) <= 68
+                and abs(offset.cross(self.aim)) <= 37
+                and self.Canreachplayer()
+            ):
                 self.player.Takedamage(self.attack)
                 self.Lungehit = True
             x, y = self.x + move.x / steps, self.y + move.y / steps
@@ -1314,13 +1517,25 @@ class Enemy:
             else:
                 color = (248, 195, 130)
             if self.windup:
-                pg.draw.lines(self.screen, color, False, [point - self.aim * 16 + side * 13, point, point - self.aim * 16 - side * 13], 3)
+                pg.draw.lines(
+                    self.screen,
+                    color,
+                    False,
+                    [
+                        point - self.aim * 16 + side * 13,
+                        point,
+                        point - self.aim * 16 - side * 13,
+                    ],
+                    3,
+                )
             else:
                 strength = self.Attackanimationtime / 0.3
                 for i in range(3):
                     front = origin + self.aim * (35 + 11 * i)
                     back = front - self.aim * (13 + round(8 * strength))
-                    pg.draw.line(self.screen, color, back + side * (i - 1) * 8, front, 2)
+                    pg.draw.line(
+                        self.screen, color, back + side * (i - 1) * 8, front, 2
+                    )
             return
         if self.name in ("Rosin Spirit", "Ripple Wisp"):
             point = origin + self.aim * 23
@@ -1330,11 +1545,24 @@ class Enemy:
             else:
                 charge = 1
             radius = 4 + round(charge * 7)
-            pg.draw.circle(self.screen, (69, 152, 165) if self.name == "Ripple Wisp" else (170, 99, 82), (round(point.x), round(point.y)), radius, 2)
-            pg.draw.circle(self.screen, (155, 247, 222) if self.name == "Ripple Wisp" else (243, 177, 109), (round(point.x), round(point.y)), max(2, radius // 3))
+            pg.draw.circle(
+                self.screen,
+                (69, 152, 165) if self.name == "Ripple Wisp" else (170, 99, 82),
+                (round(point.x), round(point.y)),
+                radius,
+                2,
+            )
+            pg.draw.circle(
+                self.screen,
+                (155, 247, 222) if self.name == "Ripple Wisp" else (243, 177, 109),
+                (round(point.x), round(point.y)),
+                max(2, radius // 3),
+            )
             for i in (-1, 1):
                 spark = point + self.aim.rotate(i * 65) * (17 - charge * 7)
-                pg.draw.rect(self.screen, (236, 166, 102), (round(spark.x), round(spark.y), 3, 3))
+                pg.draw.rect(
+                    self.screen, (236, 166, 102), (round(spark.x), round(spark.y), 3, 3)
+                )
             return
         if self.name in ("Reed Wisp", "Bowshade"):
             point = origin + self.aim * 20
@@ -1354,17 +1582,31 @@ class Enemy:
             if self.windup:
                 for i in (-1, 0, 1):
                     end = point + self.aim.rotate(i * 38) * (22 - charge * 8)
-                    pg.draw.line(self.screen, (154, 198, 179), end, end - self.aim * 6, 2)
+                    pg.draw.line(
+                        self.screen, (154, 198, 179), end, end - self.aim * 6, 2
+                    )
             return
         if self.name == "Chalk Skitter":
             tip = origin + self.aim * 72
             side = self.aim.rotate(90)
             if self.windup:
-                pg.draw.lines(self.screen, (197, 177, 138), False, [tip - self.aim * 15 + side * 12, tip, tip - self.aim * 15 - side * 12], 2)
+                pg.draw.lines(
+                    self.screen,
+                    (197, 177, 138),
+                    False,
+                    [
+                        tip - self.aim * 15 + side * 12,
+                        tip,
+                        tip - self.aim * 15 - side * 12,
+                    ],
+                    2,
+                )
             elif self.Lungetime > 0:
                 for angle in (-32, 32):
                     claw = origin + self.aim.rotate(angle) * 36
-                    pg.draw.line(self.screen, (223, 216, 186), claw, claw + self.aim * 11, 2)
+                    pg.draw.line(
+                        self.screen, (223, 216, 186), claw, claw + self.aim * 11, 2
+                    )
             return
         if self.Movename == "Resonance stomp":
             if self.windup:
@@ -1373,21 +1615,32 @@ class Enemy:
                 progress = 1
             for angle in range(0, 360, 24):
                 point = origin + pg.Vector2(150, 0).rotate(angle)
-                pg.draw.circle(self.screen, color, (round(point.x), round(point.y)), 2 + round(progress * 2))
+                pg.draw.circle(
+                    self.screen,
+                    color,
+                    (round(point.x), round(point.y)),
+                    2 + round(progress * 2),
+                )
         elif self.Movename == "Fork thrust":
             for distance in range(65, 281, 35):
                 point = origin + self.aim * distance
                 tail = point - self.aim * 9
                 side = self.aim.rotate(90) * 5
-                pg.draw.lines(self.screen, color, False, [tail + side, point, tail - side], 2)
+                pg.draw.lines(
+                    self.screen, color, False, [tail + side, point, tail - side], 2
+                )
         elif self.Movename == "Three-note volley":
             for angle in (-23, 0, 23):
                 direction = self.aim.rotate(angle)
                 for distance in (75, 125, 175, 225):
                     point = origin + direction * distance
-                    pg.draw.circle(self.screen, color, (round(point.x), round(point.y)), 3)
+                    pg.draw.circle(
+                        self.screen, color, (round(point.x), round(point.y)), 3
+                    )
         else:
-            pg.draw.line(self.screen, color, origin + self.aim * 22, origin + self.aim * 74, 3)
+            pg.draw.line(
+                self.screen, color, origin + self.aim * 22, origin + self.aim * 74, 3
+            )
 
     def Bossrestframe(self):
 
@@ -1398,7 +1651,11 @@ class Enemy:
                 Steplength = 36
             index = 1 + int(self.walked / Steplength) % (len(self.Bosssteps) - 1)
             frame = self.Bosssteps[index]
-        elif self.Enemytype == "Overture" and self.Bosssteps and math.sin(self.Animationtime * 2.6) > 0.2:
+        elif (
+            self.Enemytype == "Overture"
+            and self.Bosssteps
+            and math.sin(self.Animationtime * 2.6) > 0.2
+        ):
             frame = self.Bosssteps[0]
         else:
             frame = self.Keeperposes[0]
@@ -1414,7 +1671,11 @@ class Enemy:
 
         index = 0
         if self.windup or self.Attackanimationtime:
-            windup, impact = [(1, 2), (3, 4), (5, 6)][["Resonance stomp", "Fork thrust", "Three-note volley"].index(self.Movename)]
+            windup, impact = [(1, 2), (3, 4), (5, 6)][
+                ["Resonance stomp", "Fork thrust", "Three-note volley"].index(
+                    self.Movename
+                )
+            ]
             if self.windup:
                 index = windup
             elif self.Attackanimationtime > 0.12:
@@ -1432,7 +1693,9 @@ class Enemy:
 
         if self.Gamemap is None:
             return True
-        return self.Gamemap.Clearenemypath(self.x, self.y, self.player.x, self.player.y, 4)
+        return self.Gamemap.Clearenemypath(
+            self.x, self.y, self.player.x, self.player.y, 4
+        )
 
     #
 
@@ -1452,7 +1715,9 @@ class Enemy:
         Projectilestoupdate = self.projectiles[:]
         for projectile in Projectilestoupdate:
             projectile.update(dt)
-            if self.Gamemap is not None and not self.Gamemap.Canmovecircle(projectile.x, projectile.y, projectile.size):
+            if self.Gamemap is not None and not self.Gamemap.Canmovecircle(
+                projectile.x, projectile.y, projectile.size
+            ):
                 self.projectiles.remove(projectile)
             elif projectile.Collideswithplayer(self.player):
                 self.player.Takedamage(projectile.damage)
@@ -1473,19 +1738,42 @@ class Enemy:
             progress = min(1, self.Deathtime / 0.65)
             if self.Deathframes:
                 poses = self.Deathframes[self.Facingrow]
-                frame = poses[min(len(poses) - 1, int(progress * (len(poses) + 1)))].copy()
-                if self.name in ("Rustwing Bat", "Reed Wisp", "Rosin Spirit", "Ripple Wisp", "Bowshade"):
-                    y -= round(max(0, 1 - progress * (2.2 if self.name == "Ripple Wisp" else 4)) * 14)
+                frame = poses[
+                    min(len(poses) - 1, int(progress * (len(poses) + 1)))
+                ].copy()
+                if self.name in (
+                    "Rustwing Bat",
+                    "Reed Wisp",
+                    "Rosin Spirit",
+                    "Ripple Wisp",
+                    "Bowshade",
+                ):
+                    y -= round(
+                        max(
+                            0, 1 - progress * (2.2 if self.name == "Ripple Wisp" else 4)
+                        )
+                        * 14
+                    )
             elif self.Enemytype in PIXELBOSSES:
                 frame = frame.copy()
                 y += round(progress * 10)
             else:
-                frame = pg.transform.scale(frame, (frame.get_width(), max(2, round(frame.get_height() * (1 - progress * 0.82)))))
+                frame = pg.transform.scale(
+                    frame,
+                    (
+                        frame.get_width(),
+                        max(2, round(frame.get_height() * (1 - progress * 0.82))),
+                    ),
+                )
             frame.set_alpha(round(255 * (1 - progress)))
             self.screen.blit(frame, frame.get_rect(midbottom=(x, y + 14)))
             for dx, dy in [(-1, -1), (1, -1), (-1, 1), (1, 1)]:
                 spread = round(14 + 45 * progress)
-                pg.draw.rect(self.screen, (181 - round(progress * 100), 129 - round(progress * 70), 79), (x + dx * spread, y + dy * spread, 3, 3))
+                pg.draw.rect(
+                    self.screen,
+                    (181 - round(progress * 100), 129 - round(progress * 70), 79),
+                    (x + dx * spread, y + dy * spread, 3, 3),
+                )
             return
 
         if self.windup > 0 and self.Windupframes:
@@ -1500,13 +1788,29 @@ class Enemy:
             Framenumber = min(len(frames) - 1, Framenumber)
             frame = frames[Framenumber]
         else:
-            if self.name in ("Echo Bat", "Glasswing Moth", "Rustwing Bat", "Reed Wisp", "Rosin Spirit", "Ripple Wisp", "Bowshade"):
+            if self.name in (
+                "Echo Bat",
+                "Glasswing Moth",
+                "Rustwing Bat",
+                "Reed Wisp",
+                "Rosin Spirit",
+                "Ripple Wisp",
+                "Bowshade",
+            ):
                 frames = self.Runframes[self.Facingrow]
-                frame = frames[int(self.Animationtime * (10 if self.name == "Ripple Wisp" else 15)) % len(frames)]
+                frame = frames[
+                    int(self.Animationtime * (10 if self.name == "Ripple Wisp" else 15))
+                    % len(frames)
+                ]
             elif self.moving:
                 frames = self.Runframes[self.Facingrow]
                 phase = self.Animationtime * 10
-                if self.name in ("Chalk Skitter", "Silt Scorpion", "Mossback Snapper", "Score Swarm"):
+                if self.name in (
+                    "Chalk Skitter",
+                    "Silt Scorpion",
+                    "Mossback Snapper",
+                    "Score Swarm",
+                ):
                     phase = self.walked / (8 if self.name == "Mossback Snapper" else 11)
                 frame = frames[int(phase) % len(frames)]
             else:
@@ -1518,20 +1822,51 @@ class Enemy:
         if self.windup > 0:
             self.Drawwarning(Screenx, Screeny)
             if not self.Keeperposes and not self.Windupframes:
-                frame = pg.transform.scale(frame, (frame.get_width() + 6, max(1, frame.get_height() - 9)))
+                frame = pg.transform.scale(
+                    frame, (frame.get_width() + 6, max(1, frame.get_height() - 9))
+                )
         elif self.Attackanimationtime > 0 and self.Movename:
             self.Drawwarning(Screenx, Screeny)
-        if self.name in ("Echo Bat", "Glasswing Moth", "Rustwing Bat", "Reed Wisp", "Rosin Spirit", "Ripple Wisp", "Bowshade"):
-            pg.draw.ellipse(self.screen, (27, 30, 46), (Screenx - 14, Screeny - 4, 28, 10))
+        if self.name in (
+            "Echo Bat",
+            "Glasswing Moth",
+            "Rustwing Bat",
+            "Reed Wisp",
+            "Rosin Spirit",
+            "Ripple Wisp",
+            "Bowshade",
+        ):
+            pg.draw.ellipse(
+                self.screen, (27, 30, 46), (Screenx - 14, Screeny - 4, 28, 10)
+            )
             Screeny -= 14 + round(math.sin(self.Animationtime * 8) * 3)
-        if self.Attackanimationtime > 0 and self.Movename and not self.Directionalmob and self.Enemytype not in PIXELBOSSES:
+        if (
+            self.Attackanimationtime > 0
+            and self.Movename
+            and not self.Directionalmob
+            and self.Enemytype not in PIXELBOSSES
+        ):
             progress = 1 - self.Attackanimationtime / 0.3
             force = math.sin(progress * math.pi)
             push = self.aim * force * (17 if self.Enemytype == "Overture" else 11)
-            frame = pg.transform.scale(frame, (frame.get_width() + round(force * 8), frame.get_height() + round(force * 12)))
+            frame = pg.transform.scale(
+                frame,
+                (
+                    frame.get_width() + round(force * 8),
+                    frame.get_height() + round(force * 12),
+                ),
+            )
             Screenx += round(push.x)
             Screeny += round(push.y)
-            if self.name in ("Echo Bat", "Glasswing Moth", "Rustwing Bat", "Reed Wisp", "Rosin Spirit", "Ripple Wisp", "Bowshade"):
+            if self.name in (
+                "Echo Bat",
+                "Glasswing Moth",
+                "Rustwing Bat",
+                "Reed Wisp",
+                "Rosin Spirit",
+                "Ripple Wisp",
+                "Bowshade",
+            ):
                 Screeny += round(force * 12)
         if self.Keeperposes:
             Footoffset = 21
@@ -1540,12 +1875,21 @@ class Enemy:
         if self.Enemytype == "Violin":
             Footoffset = 16
         if self.Enemytype in PIXELBOSSES:
-            if not (self.moving or self.windup or self.Attackanimationtime or self.encore or self.Teleporttime or self.volley):
+            if not (
+                self.moving
+                or self.windup
+                or self.Attackanimationtime
+                or self.encore
+                or self.Teleporttime
+                or self.volley
+            ):
                 if self.Enemytype in ("Guitar", "Violin"):
                     pace = 5
                 else:
                     pace = 4
-                frame = self.Bossidle[int(self.Animationtime * pace) % len(self.Bossidle)]
+                frame = self.Bossidle[
+                    int(self.Animationtime * pace) % len(self.Bossidle)
+                ]
                 if self.aim.x < 0:
                     frame = pg.transform.flip(frame, True, False)
             else:
@@ -1562,7 +1906,11 @@ class Enemy:
         pg.draw.rect(self.screen, (20, 24, 34), Namerect.inflate(8, 2))
         self.screen.blit(self.Nameimage, Namerect)
         pg.draw.rect(self.screen, (27, 31, 41), (Barx, Bary, Barwidth, 7))
-        pg.draw.rect(self.screen, (145, 190, 220), (Barx, Bary, Barwidth * self.Currenthp / self.Maxhp, 7))
+        pg.draw.rect(
+            self.screen,
+            (145, 190, 220),
+            (Barx, Bary, Barwidth * self.Currenthp / self.Maxhp, 7),
+        )
         for projectile in self.projectiles:
             projectile.render(camera)
 
@@ -1583,13 +1931,15 @@ class Enemy:
             return True
         return False
 
-#================================================
+
+# ================================================
 
 # Enemy manager
 
-#================================================
+# ================================================
 
 # Enemy manager
+
 
 class Habitat:
 
@@ -1613,15 +1963,30 @@ class EnemyManager:
         self.Spawndelay = 2.0
         self.habitats = []
         if self.Gamemap is not None:
-            from Bosses import CelloBoss, FluteBoss, GuitarBoss, HarpBoss, PianoBoss, ViolinBoss
+            from Bosses import (
+                CelloBoss,
+                FluteBoss,
+                GuitarBoss,
+                HarpBoss,
+                PianoBoss,
+                ViolinBoss,
+            )
 
-            for name, Enemytype, x, y in HABITATS + FROSTHABITATS + GUITARHABITATS + FLUTEHABITATS + CELLOHABITATS + HARPHABITATS + VIOLINHABITATS:
+            for name, Enemytype, x, y in (
+                HABITATS
+                + FROSTHABITATS
+                + GUITARHABITATS
+                + FLUTEHABITATS
+                + CELLOHABITATS
+                + HARPHABITATS
+                + VIOLINHABITATS
+            ):
                 enemy = Enemy(screen, Enemytype, player, Gamemap, name, (x, y))
                 self.enemies.append(enemy)
                 if enemy.Directionalmob:
                     habitat = Gamemap.Locationname(x, y)
                     if habitat == "Connecting passage":
-                        habitat = (x//1400, y//1400)
+                        habitat = (x // 1400, y // 1400)
                     for group in self.habitats:
                         if group.name == habitat:
                             break
@@ -1658,12 +2023,16 @@ class EnemyManager:
                 self.enemies.remove(enemy)
         if self.Gamemap is not None:
             self.Respawnmobs(dt)
-    
+
     #
 
     def Respawnmobs(self, dt):
 
-        living = {(enemy.name, *enemy.home) for enemy in self.enemies if enemy.Directionalmob and enemy.Currenthp > 0}
+        living = {
+            (enemy.name, *enemy.home)
+            for enemy in self.enemies
+            if enemy.Directionalmob and enemy.Currenthp > 0
+        }
         for habitat in self.habitats:
             members = habitat.members
             for name, kind, x, y in members:
@@ -1694,11 +2063,21 @@ class EnemyManager:
 
     def Respawnposition(self, x, y, positions):
 
-        for dx, dy in [(0, 0), (52, 0), (-52, 0), (0, 52), (0, -52), (75, 55), (-75, -55)]:
-            point = (x+dx, y+dy)
-            if math.hypot(point[0]-self.player.x, point[1]-self.player.y) < 64:
+        for dx, dy in [
+            (0, 0),
+            (52, 0),
+            (-52, 0),
+            (0, 52),
+            (0, -52),
+            (75, 55),
+            (-75, -55),
+        ]:
+            point = (x + dx, y + dy)
+            if math.hypot(point[0] - self.player.x, point[1] - self.player.y) < 64:
                 continue
-            if any(math.hypot(point[0]-px, point[1]-py)<48 for px, py in positions):
+            if any(
+                math.hypot(point[0] - px, point[1] - py) < 48 for px, py in positions
+            ):
                 continue
             if self.Gamemap.Canmovecircle(*point, 28):
                 return point
@@ -1710,13 +2089,15 @@ class EnemyManager:
         if not powers or powers.familiar is None or self.Gamemap is None:
             return self.player
         familiar = powers.Familiaractor
-        if math.hypot(enemy.x-familiar.x, enemy.y-familiar.y) > 1050:
+        if math.hypot(enemy.x - familiar.x, enemy.y - familiar.y) > 1050:
             return self.player
         if enemy.Enemytype == "Overture":
             arena = "Overture Arena"
         else:
             arena = getattr(enemy, "Arenaroom", None)
-        if arena and not self.Gamemap.Locationname(familiar.x, familiar.y).endswith(arena):
+        if arena and not self.Gamemap.Locationname(familiar.x, familiar.y).endswith(
+            arena
+        ):
             return self.player
         if not self.Gamemap.Clearenemypath(enemy.x, enemy.y, familiar.x, familiar.y, 4):
             return self.player
@@ -1751,4 +2132,5 @@ class EnemyManager:
         for enemy in self.enemies:
             enemy.render(camera)
 
-#================================================
+
+# ================================================

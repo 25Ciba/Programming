@@ -9,8 +9,13 @@ EDGE = (86, 87, 113)
 GOLD = (192, 157, 99)
 TEXT = (231, 228, 237)
 FLOORCOLOURS = [
-    (100, 112, 143), (105, 155, 182), (151, 109, 83), (151, 132, 164),
-    (161, 131, 90), (86, 143, 148), (169, 149, 99)
+    (100, 112, 143),
+    (105, 155, 182),
+    (151, 109, 83),
+    (151, 132, 164),
+    (161, 131, 90),
+    (86, 143, 148),
+    (169, 149, 99),
 ]
 
 
@@ -38,7 +43,13 @@ def meter(screen, font, rect, name, value, maximum, dark, light):
     if fill > 0:
         pg.draw.rect(screen, dark, (inner.x, inner.y, fill, inner.height))
         pg.draw.rect(screen, light, (inner.x, inner.y, fill, 3))
-        pg.draw.line(screen, (24, 23, 38), (inner.x, inner.bottom - 1), (inner.x + fill - 1, inner.bottom - 1), 2)
+        pg.draw.line(
+            screen,
+            (24, 23, 38),
+            (inner.x, inner.bottom - 1),
+            (inner.x + fill - 1, inner.bottom - 1),
+            2,
+        )
     for x in range(inner.x + 12, inner.right, 12):
         pg.draw.line(screen, (28, 27, 44), (x, inner.y + 2), (x, inner.bottom - 1), 1)
 
@@ -48,8 +59,29 @@ def Drawstatus(screen, font, player):
     outer = pg.Rect(14, 14, 514, 78)
     panel(screen, outer)
     crest = pg.Rect(24, 24, 53, 58)
-    pg.draw.polygon(screen, (65, 53, 90), [crest.topleft, crest.topright, (crest.right, crest.bottom - 13), (crest.centerx, crest.bottom), (crest.left, crest.bottom - 13)])
-    pg.draw.polygon(screen, (154, 125, 183), [crest.topleft, crest.topright, (crest.right, crest.bottom - 13), (crest.centerx, crest.bottom), (crest.left, crest.bottom - 13)], 2)
+    pg.draw.polygon(
+        screen,
+        (65, 53, 90),
+        [
+            crest.topleft,
+            crest.topright,
+            (crest.right, crest.bottom - 13),
+            (crest.centerx, crest.bottom),
+            (crest.left, crest.bottom - 13),
+        ],
+    )
+    pg.draw.polygon(
+        screen,
+        (154, 125, 183),
+        [
+            crest.topleft,
+            crest.topright,
+            (crest.right, crest.bottom - 13),
+            (crest.centerx, crest.bottom),
+            (crest.left, crest.bottom - 13),
+        ],
+        2,
+    )
     initials = "".join(word[0] for word in player.clan.split()[:2])
     mark = font.render(initials, True, (232, 215, 246))
     screen.blit(mark, mark.get_rect(center=(crest.centerx, crest.centery - 3)))
@@ -63,12 +95,32 @@ def Drawstatus(screen, font, player):
     health = pg.Rect(rail.x, rail.y, 171, rail.height)
     mana = pg.Rect(health.right, rail.y, 136, rail.height)
     lives = pg.Rect(mana.right, rail.y, rail.right - mana.right, rail.height)
-    meter(screen, font, health, "HEALTH", player.Currenthp, player.Maxhp, (149, 44, 64), (233, 113, 127))
-    meter(screen, font, mana, "MANA", player.Currentmana, player.Maxmana, (49, 92, 159), (108, 201, 228))
+    meter(
+        screen,
+        font,
+        health,
+        "HEALTH",
+        player.Currenthp,
+        player.Maxhp,
+        (149, 44, 64),
+        (233, 113, 127),
+    )
+    meter(
+        screen,
+        font,
+        mana,
+        "MANA",
+        player.Currentmana,
+        player.Maxmana,
+        (49, 92, 159),
+        (108, 201, 228),
+    )
     for x in (health.right, mana.right):
         pg.draw.rect(screen, (159, 128, 91), (x - 1, rail.y + 2, 2, rail.height - 4))
     screen.blit(font.render("LIVES", True, TEXT), (lives.x + 9, lives.y - 18))
-    count = font.render(f"{player.Currentlives}/{player.Maxlives}", True, (198, 192, 211))
+    count = font.render(
+        f"{player.Currentlives}/{player.Maxlives}", True, (198, 192, 211)
+    )
     screen.blit(count, count.get_rect(topright=(lives.right - 9, lives.y - 18)))
     spacing = min(15, (lives.width - 12) / max(1, player.Maxlives))
     size = max(2, min(6, round(spacing / 2) - 1))
@@ -103,8 +155,12 @@ def Paintmap(screen, Gamemap, area, Originx, Originy, scale, local=False):
     for region, rect in Gamemap.corridors:
         pg.draw.rect(screen, (77, 79, 100), Maprect(rect, Originx, Originy, scale))
     for name, region, rect in Gamemap.Roomfloors:
-        pg.draw.rect(screen, FLOORCOLOURS[region], Maprect(rect, Originx, Originy, scale))
-    lake = pg.Rect(LAKEX - LAKEWIDTH // 2, LAKEY - LAKEHEIGHT // 2, LAKEWIDTH, LAKEHEIGHT)
+        pg.draw.rect(
+            screen, FLOORCOLOURS[region], Maprect(rect, Originx, Originy, scale)
+        )
+    lake = pg.Rect(
+        LAKEX - LAKEWIDTH // 2, LAKEY - LAKEHEIGHT // 2, LAKEWIDTH, LAKEHEIGHT
+    )
     pg.draw.ellipse(screen, (42, 82, 117), Maprect(lake, Originx, Originy, scale))
     for pool in Gamemap.Harpart.pools:
         pg.draw.ellipse(screen, (37, 82, 101), Maprect(pool, Originx, Originy, scale))
@@ -115,7 +171,14 @@ def Paintmap(screen, Gamemap, area, Originx, Originy, scale, local=False):
         y = round(Originy + door.y * scale)
         pg.draw.rect(screen, GOLD, (x - 2, y - 2, 5, 5))
     if local:
-        props = Gamemap.Ruinsart.props + Gamemap.Frostart.props + Gamemap.Guitarart.props + Gamemap.Fluteart.props + Gamemap.Celloart.props + Gamemap.Harpart.props
+        props = (
+            Gamemap.Ruinsart.props
+            + Gamemap.Frostart.props
+            + Gamemap.Guitarart.props
+            + Gamemap.Fluteart.props
+            + Gamemap.Celloart.props
+            + Gamemap.Harpart.props
+        )
         for prop in props:
             x = round(Originx + prop.x * scale)
             y = round(Originy + prop.y * scale)
@@ -123,7 +186,12 @@ def Paintmap(screen, Gamemap, area, Originx, Originy, scale, local=False):
                 pg.draw.rect(screen, (64, 61, 77), (x - 2, y - 2, 4, 4))
     else:
         for Regiona, Regionb, x, y in GATES:
-            pg.draw.circle(screen, (131, 123, 107), (round(Originx + x * scale), round(Originy + y * scale)), 2)
+            pg.draw.circle(
+                screen,
+                (131, 123, 107),
+                (round(Originx + x * scale), round(Originy + y * scale)),
+                2,
+            )
         for name, region, rect in Gamemap.rooms:
             if name in BOSSROOMS:
                 x = round(Originx + rect.centerx * scale)
@@ -132,8 +200,14 @@ def Paintmap(screen, Gamemap, area, Originx, Originy, scale, local=False):
                     colour = (244, 204, 143)
                 else:
                     colour = (225, 163, 185)
-                pg.draw.polygon(screen, (37, 35, 55), [(x, y - 7), (x + 7, y), (x, y + 7), (x - 7, y)])
-                pg.draw.polygon(screen, colour, [(x, y - 5), (x + 5, y), (x, y + 5), (x - 5, y)])
+                pg.draw.polygon(
+                    screen,
+                    (37, 35, 55),
+                    [(x, y - 7), (x + 7, y), (x, y + 7), (x - 7, y)],
+                )
+                pg.draw.polygon(
+                    screen, colour, [(x, y - 5), (x + 5, y), (x, y + 5), (x - 5, y)]
+                )
     screen.set_clip(clip)
 
 
@@ -144,14 +218,32 @@ def Drawminimap(screen, font, Gamemap, player):
     area = pg.Rect(rect.x + 9, rect.y + 25, 186, 178)
     # The minimap reaches twice as far from the Rogue as the clear view.
     scale = area.height / (player.pvisionRadius() * 4)
-    Paintmap(screen, Gamemap, area, area.centerx - player.x * scale, area.centery - player.y * scale, scale, local=True)
+    Paintmap(
+        screen,
+        Gamemap,
+        area,
+        area.centerx - player.x * scale,
+        area.centery - player.y * scale,
+        scale,
+        local=True,
+    )
     pg.draw.rect(screen, EDGE, area, 1)
     center = pg.Vector2(area.center)
     forward = pg.Vector2(DIRECTIONS[player.facing]).normalize()
     side = forward.rotate(90)
-    pg.draw.circle(screen, (135, 146, 167), area.center, round(player.pvisionRadius() * scale), 1)
+    pg.draw.circle(
+        screen, (135, 146, 167), area.center, round(player.pvisionRadius() * scale), 1
+    )
     pg.draw.circle(screen, INK, area.center, 7)
-    pg.draw.polygon(screen, (251, 238, 205), [center + forward * 7, center - forward * 4 + side * 4, center - forward * 4 - side * 4])
+    pg.draw.polygon(
+        screen,
+        (251, 238, 205),
+        [
+            center + forward * 7,
+            center - forward * 4 + side * 4,
+            center - forward * 4 - side * 4,
+        ],
+    )
     screen.blit(font.render("LOCAL MAP", True, TEXT), (rect.x + 10, rect.y + 7))
     hint = font.render(Keyname(KEYS["Map"]), True, GOLD)
     screen.blit(hint, hint.get_rect(topright=(rect.right - 12, rect.top + 7)))
@@ -163,7 +255,9 @@ def Drawoverview(screen, Titlefont, font, Gamemap, player, Worldwidth, Worldheig
     rect = pg.Rect(0, 0, 886, 724)
     rect.center = screen.get_rect().center
     panel(screen, rect)
-    screen.blit(Titlefont.render("MELODY OF THE MIST", True, TEXT), (rect.x + 22, rect.y + 15))
+    screen.blit(
+        Titlefont.render("MELODY OF THE MIST", True, TEXT), (rect.x + 22, rect.y + 15)
+    )
     hint = font.render(f"{Keyname(KEYS['Map'])}   Return to game", True, GOLD)
     screen.blit(hint, hint.get_rect(topright=(rect.right - 22, rect.top + 21)))
     area = pg.Rect(rect.x + 18, rect.y + 52, 650, 650)
@@ -176,14 +270,18 @@ def Drawoverview(screen, Titlefont, font, Gamemap, player, Worldwidth, Worldheig
     pg.draw.circle(screen, INK, (x, y), 6)
     pg.draw.circle(screen, (255, 247, 219), (x, y), 4)
     labels = [(name, FLOORCOLOURS[i]) for i, (name, colour) in enumerate(REGIONS)]
-    labels += [("You", (255, 247, 219)), ("Boss entrance", GOLD), ("First boss arena", (244, 204, 143)), ("Ultra Boss arena", (225, 163, 185))]
+    labels += [
+        ("You", (255, 247, 219)),
+        ("Boss entrance", GOLD),
+        ("First boss arena", (244, 204, 143)),
+        ("Ultra Boss arena", (225, 163, 185)),
+    ]
     for i, (label, colour) in enumerate(labels):
         y = rect.y + 76 + i * 29
         if i >= 7:
             y += 19
         pg.draw.rect(screen, colour, (rect.x + 693, y + 3, 9, 9))
         screen.blit(font.render(label, True, TEXT), (rect.x + 710, y))
-
 
 
 def Drawaimring(screen, position, direction):

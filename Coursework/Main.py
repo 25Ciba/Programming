@@ -1,6 +1,18 @@
 import pygame as pg
 from TestMap import TestMap
-from Loot import BossDrop, CATEGORIES, VISIBLEITEMS, Categorytab, Drawhandhud, Drawinventory, Inventorybox, Inventoryitems, Itemrow, Makechests, Nearbychest
+from Loot import (
+    BossDrop,
+    CATEGORIES,
+    VISIBLEITEMS,
+    Categorytab,
+    Drawhandhud,
+    Drawinventory,
+    Inventorybox,
+    Inventoryitems,
+    Itemrow,
+    Makechests,
+    Nearbychest,
+)
 from Items import ITEMS, drink, equip
 from Menus import Menus, KEYS, Keyname, Loadsettings, matches
 from Saves import RunStats, slots, Slotlabels, Saverun, Restorerun
@@ -32,6 +44,7 @@ pg.display.set_caption("Melody of the Mist")
 
 ###
 
+
 def Playrun(display, screen, Displayframe, profile, saved=None):
 
     fullscreen = False
@@ -42,7 +55,7 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
     Bossprompt = None
     font = pg.font.Font(None, 28)
     Smallfont = pg.font.Font(None, 22)
-    
+
     ###
 
     # Create the game objects
@@ -71,11 +84,30 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
     player.progress = stats
     Endingrecord = None
     if saved:
-        Restorerun(saved, screen, player, inventory, Gamemap, Enemymanager, chests, Bossdrops, Rewardedbosses, stats)
+        Restorerun(
+            saved,
+            screen,
+            player,
+            inventory,
+            Gamemap,
+            Enemymanager,
+            chests,
+            Bossdrops,
+            Rewardedbosses,
+            stats,
+        )
     camera.update(player)
     menus = Menus(display, screen, Displayframe)
     leave = False
-    message = "Progress loaded." if saved else ("Traveller's Passage. Follow the path north to leave." if profile.get("tutorial", True) else f"Lantern Shelter. You attuned to {player.fragment}.")
+    message = (
+        "Progress loaded."
+        if saved
+        else (
+            "Traveller's Passage. Follow the path north to leave."
+            if profile.get("tutorial", True)
+            else f"Lantern Shelter. You attuned to {player.fragment}."
+        )
+    )
     Messagetimer = 6.0
 
     ###
@@ -87,7 +119,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
     mist.fill((11, 14, 24, 240))
     for radius in range(Fogradius, vision - 1, -1):
         fade = (radius - vision) / (Fogradius - vision)
-        pg.draw.circle(mist, (11, 14, 24, int(240 * fade)), (Fogradius, Fogradius), radius)
+        pg.draw.circle(
+            mist, (11, 14, 24, int(240 * fade)), (Fogradius, Fogradius), radius
+        )
     Fogsurface = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
 
     ###
@@ -108,8 +142,11 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
             if enemy.Currenthp <= 0 and not enemy.Rewardclaimed:
                 enemy.Rewardclaimed = True
                 coins, experience = {
-                    "Common":(3, 10), "Strong":(6, 18), "Elite":(9, 28),
-                    "Boss":(14, 48), "Overture":(25, 90)
+                    "Common": (3, 10),
+                    "Strong": (6, 18),
+                    "Elite": (9, 28),
+                    "Boss": (14, 48),
+                    "Overture": (25, 90),
                 }.get(enemy.Enemytype, (42, 160))
                 stats.coins += coins
                 stats.Enemiesfelled += 1
@@ -127,7 +164,7 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
             Rewardedbosses.add(enemy.name)
             stats.Areascleared = len(Rewardedbosses)
 
-###
+    ###
 
     # Main game loop
     while running:
@@ -157,7 +194,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                     if matches(event, "Inventory") or event.key == pg.K_ESCAPE:
                         Showinventory = False
                     elif event.key in (pg.K_LEFT, pg.K_RIGHT):
-                        Inventorycategory = (Inventorycategory + (1 if event.key == pg.K_RIGHT else -1)) % len(CATEGORIES)
+                        Inventorycategory = (
+                            Inventorycategory + (1 if event.key == pg.K_RIGHT else -1)
+                        ) % len(CATEGORIES)
                         Selecteditem = 0
                     elif event.key in (pg.K_UP, pg.K_DOWN, pg.K_RETURN):
                         items = Inventoryitems(inventory, Inventorycategory)
@@ -169,9 +208,20 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                                 else:
                                     message = equip(player, item)
                                 Messagetimer = 3.0 if message else 0
-                                Selecteditem = min(Selecteditem, max(0, len(Inventoryitems(inventory, Inventorycategory)) - 1))
+                                Selecteditem = min(
+                                    Selecteditem,
+                                    max(
+                                        0,
+                                        len(
+                                            Inventoryitems(inventory, Inventorycategory)
+                                        )
+                                        - 1,
+                                    ),
+                                )
                         elif items:
-                            Selecteditem = (Selecteditem + (1 if event.key == pg.K_DOWN else -1)) % len(items)
+                            Selecteditem = (
+                                Selecteditem + (1 if event.key == pg.K_DOWN else -1)
+                            ) % len(items)
                     continue
                 Skillindex = None
                 for index in range(4):
@@ -179,7 +229,11 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                         Skillindex = index
                         break
 
-                if matches(event, "Inventory") and not Showtestmap and not Showcoordinates:
+                if (
+                    matches(event, "Inventory")
+                    and not Showtestmap
+                    and not Showcoordinates
+                ):
                     Showmap = False
                     Showinventory = True
                 elif event.key == pg.K_F4:
@@ -192,21 +246,51 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                         Gamemap.story.move(player, (9950, 30780))
                         camera.update(player)
                         Showtestmap = False
-                        message = "Finale test. Follow the stairs and press E at the altar."
+                        message = (
+                            "Finale test. Follow the stairs and press E at the altar."
+                        )
                         Messagetimer = 5
                     elif event.key == pg.K_ESCAPE:
                         Showtestmap = False
                     continue
                 elif event.key == pg.K_ESCAPE:
                     menus.display = display
-                    option = menus.choose("Paused", ["Resume", "Save and Return", "General Settings", "Return to Main Menu"], f"{stats.coins} coins   |   Score {stats.score}")
+                    option = menus.choose(
+                        "Paused",
+                        [
+                            "Resume",
+                            "Save and Return",
+                            "General Settings",
+                            "Return to Main Menu",
+                        ],
+                        f"{stats.coins} coins   |   Score {stats.score}",
+                    )
                     if option == 1:
                         saves = slots()
-                        slot = menus.choose("Save Game", Slotlabels(saves), "Choose a slot.")
+                        slot = menus.choose(
+                            "Save Game", Slotlabels(saves), "Choose a slot."
+                        )
                         if slot is not None:
-                            if not saves[slot] or menus.choose("Overwrite save?", ["Keep existing save", "Overwrite this slot"]) == 1:
+                            if (
+                                not saves[slot]
+                                or menus.choose(
+                                    "Overwrite save?",
+                                    ["Keep existing save", "Overwrite this slot"],
+                                )
+                                == 1
+                            ):
                                 Collectdefeats()
-                                Saverun(slot, player, inventory, Gamemap, Enemymanager, chests, Bossdrops, Rewardedbosses, stats)
+                                Saverun(
+                                    slot,
+                                    player,
+                                    inventory,
+                                    Gamemap,
+                                    Enemymanager,
+                                    chests,
+                                    Bossdrops,
+                                    Rewardedbosses,
+                                    stats,
+                                )
                                 leave = True
                                 running = False
                     elif option == 2:
@@ -223,7 +307,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                         display = pg.display.set_mode((0, 0), pg.FULLSCREEN)
                     else:
                         display = pg.display.set_mode(Windowsize, pg.RESIZABLE)
-                    scale = min(display.get_width() / WIDTH, display.get_height() / HEIGHT)
+                    scale = min(
+                        display.get_width() / WIDTH, display.get_height() / HEIGHT
+                    )
                     Displayframe.size = (round(WIDTH * scale), round(HEIGHT * scale))
                     Displayframe.center = display.get_rect().center
                 elif event.key == pg.K_F3:
@@ -244,7 +330,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                     message = drink(player, inventory)
                     Messagetimer = 3.0
                 elif matches(event, "Interact") and not Showmap and not Showcoordinates:
-                    Storymessage = Gamemap.story.interact(player, inventory, (STARTX, STARTY))
+                    Storymessage = Gamemap.story.interact(
+                        player, inventory, (STARTX, STARTY)
+                    )
                     if Storymessage:
                         message = Storymessage
                         Messagetimer = 6.0
@@ -253,7 +341,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                     Previouscount = sum(inventory.values())
                     Settlementmessage = Gamemap.settlements.interact(player, inventory)
                     if Settlementmessage:
-                        stats.Itemscollected += max(0, sum(inventory.values())-Previouscount)
+                        stats.Itemscollected += max(
+                            0, sum(inventory.values()) - Previouscount
+                        )
                         message = Settlementmessage
                         Messagetimer = 6.0
                         camera.update(player)
@@ -278,10 +368,20 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                     if chest:
                         Previouscount = sum(inventory.values())
                         message = chest.open(inventory)
-                        stats.Itemscollected += max(0, sum(inventory.values())-Previouscount)
+                        stats.Itemscollected += max(
+                            0, sum(inventory.values()) - Previouscount
+                        )
                         Messagetimer = 3.0
                         continue
-                    readable = Gamemap.Ruinsart.interact(player) or Gamemap.Frostart.interact(player) or Gamemap.Guitarart.interact(player) or Gamemap.Fluteart.interact(player) or Gamemap.Celloart.interact(player) or Gamemap.Harpart.interact(player) or Gamemap.Violinart.interact(player)
+                    readable = (
+                        Gamemap.Ruinsart.interact(player)
+                        or Gamemap.Frostart.interact(player)
+                        or Gamemap.Guitarart.interact(player)
+                        or Gamemap.Fluteart.interact(player)
+                        or Gamemap.Celloart.interact(player)
+                        or Gamemap.Harpart.interact(player)
+                        or Gamemap.Violinart.interact(player)
+                    )
                     if readable:
                         message = readable[1]
                         Messagetimer = 6.0
@@ -298,12 +398,14 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                     Messagetimer = 3.0
                 elif matches(event, "Attack") and not Showmap and not Showcoordinates:
                     point = Pickposition(pg.mouse.get_pos(), Displayframe, camera)
-                    player.Attackenemies(Enemymanager.enemies, Gamemap, point[2:] if point else None)
+                    player.Attackenemies(
+                        Enemymanager.enemies, Gamemap, point[2:] if point else None
+                    )
                     Gamemap.story.practice(player)
                 elif matches(event, "Defend") and not Showmap and not Showcoordinates:
                     if player.Beginblock():
                         message = "Block!"
-                        Messagetimer = .6
+                        Messagetimer = 0.6
                 elif matches(event, "Dash") and not Showmap and not Showcoordinates:
                     if player.Begindash():
                         message = "Dash!"
@@ -312,7 +414,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                 point = Pickposition(event.pos, Displayframe, camera)
                 if event.button == 1 and point:
                     for index in range(len(CATEGORIES)):
-                        if Categorytab(Inventorybox(screen), index).collidepoint(point[:2]):
+                        if Categorytab(Inventorybox(screen), index).collidepoint(
+                            point[:2]
+                        ):
                             Inventorycategory = index
                             Selecteditem = 0
                             break
@@ -320,7 +424,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                         items = Inventoryitems(inventory, Inventorycategory)
                         start = max(0, Selecteditem - VISIBLEITEMS + 1)
                         for index in range(min(VISIBLEITEMS, len(items) - start)):
-                            if Itemrow(Inventorybox(screen), index).collidepoint(point[:2]):
+                            if Itemrow(Inventorybox(screen), index).collidepoint(
+                                point[:2]
+                            ):
                                 Selecteditem = start + index
                                 break
             elif event.type == pg.MOUSEWHEEL and Showinventory:
@@ -332,7 +438,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                     destination = Testmap.destination(point[:2], player)
                     if destination:
                         player.x, player.y = destination
-                        player.Dashtime = player.Blocktime = player.Attackanimationtime = 0
+                        player.Dashtime = player.Blocktime = (
+                            player.Attackanimationtime
+                        ) = 0
                         player.Dashtrail.clear()
                         player.shots.clear()
                         player.powers.Leavearea()
@@ -346,7 +454,10 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                     point = Pickposition(event.pos, Displayframe, camera)
                     if point:
                         x, y, Worldx, Worldy = point
-                        print(f"({Worldx}, {Worldy})  {Gamemap.Locationname(Worldx, Worldy)}", flush=True)
+                        print(
+                            f"({Worldx}, {Worldy})  {Gamemap.Locationname(Worldx, Worldy)}",
+                            flush=True,
+                        )
             elif event.type == pg.MOUSEBUTTONDOWN and not Showmap and not Bossprompt:
                 if matches(event, "Attack"):
                     point = Pickposition(event.pos, Displayframe, camera)
@@ -362,7 +473,14 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
             break
 
         # Update the game objects
-        if Gamemap.story.ending is None and not Showmap and not Showtestmap and not Showcoordinates and not Showinventory and not Bossprompt:
+        if (
+            Gamemap.story.ending is None
+            and not Showmap
+            and not Showtestmap
+            and not Showcoordinates
+            and not Showinventory
+            and not Bossprompt
+        ):
             stats.Timesurvived += dt
             player.update(dt)
             Gamemap.story.update(dt)
@@ -384,7 +502,20 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
         Gamemap.render(screen, camera)
         Gamemap.Frostart.Renderlake(screen, camera, player)
         player.powers.render(screen, camera)
-        actors = Gamemap.Ruinsart.props + Gamemap.Frostart.props + Gamemap.Guitarart.props + Gamemap.Fluteart.props + Gamemap.Celloart.props + Gamemap.Harpart.props + Gamemap.Violinart.props + Gamemap.Arenaart.relics + chests + Bossdrops + Enemymanager.enemies + [player]
+        actors = (
+            Gamemap.Ruinsart.props
+            + Gamemap.Frostart.props
+            + Gamemap.Guitarart.props
+            + Gamemap.Fluteart.props
+            + Gamemap.Celloart.props
+            + Gamemap.Harpart.props
+            + Gamemap.Violinart.props
+            + Gamemap.Arenaart.relics
+            + chests
+            + Bossdrops
+            + Enemymanager.enemies
+            + [player]
+        )
         actors.sort(key=lambda actor: actor.y)
         for actor in actors:
             if actor in Enemymanager.enemies:
@@ -412,7 +543,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
         Gamemap.Arenaart.Hidebeyonddoors(Fogsurface, camera, player)
         screen.blit(Fogsurface, (0, 0))
 
-        if player.Usesrangedweapon() and not (Showinventory or Showmap or Showtestmap or Showcoordinates or Bossprompt):
+        if player.Usesrangedweapon() and not (
+            Showinventory or Showmap or Showtestmap or Showcoordinates or Bossprompt
+        ):
             point = Pickposition(pg.mouse.get_pos(), Displayframe, camera)
             if point:
                 for enemy in Enemymanager.enemies:
@@ -420,13 +553,19 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
                         continue
                     Distancex = enemy.x - player.x
                     Distancey = enemy.y - player.y
-                    if Distancex ** 2 + Distancey ** 2 <= vision ** 2:
-                        Drawaimring(screen, Playerscreenpos, player.Aimdirection(point[2:]))
+                    if Distancex**2 + Distancey**2 <= vision**2:
+                        Drawaimring(
+                            screen, Playerscreenpos, player.Aimdirection(point[2:])
+                        )
                         break
 
         # Draw health, equipment and skill information
         Drawstatus(screen, Smallfont, player)
-        counters = Smallfont.render(f"Level {stats.level}   /   XP {stats.experience}/{Experienceneeded(stats.level)}   /   {stats.coins} coins", True, GOLD)
+        counters = Smallfont.render(
+            f"Level {stats.level}   /   XP {stats.experience}/{Experienceneeded(stats.level)}   /   {stats.coins} coins",
+            True,
+            GOLD,
+        )
         screen.blit(counters, (20, 102))
         Drawhandhud(screen, Smallfont, player, inventory)
         for index, (name, _, _) in enumerate(SKILLS[player.clan]):
@@ -442,33 +581,56 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
             if name == "Summon" and player.powers.familiar is not None:
                 caption = f"{key}   Dismiss"
             screen.blit(Smallfont.render(caption, True, GOLD), (slot.x + 5, slot.y + 4))
-            screen.blit(pg.font.Font(None, 17).render(name, True, (221, 210, 218)), (slot.x + 5, slot.y + 23))
+            screen.blit(
+                pg.font.Font(None, 17).render(name, True, (221, 210, 218)),
+                (slot.x + 5, slot.y + 23),
+            )
         Drawminimap(screen, Smallfont, Gamemap, player)
 
-        readable = Gamemap.Ruinsart.Nearbyreadable(player) or Gamemap.Frostart.Nearbyreadable(player) or Gamemap.Guitarart.Nearbyreadable(player) or Gamemap.Fluteart.Nearbyreadable(player) or Gamemap.Celloart.Nearbyreadable(player) or Gamemap.Harpart.Nearbyreadable(player) or Gamemap.Violinart.Nearbyreadable(player)
+        readable = (
+            Gamemap.Ruinsart.Nearbyreadable(player)
+            or Gamemap.Frostart.Nearbyreadable(player)
+            or Gamemap.Guitarart.Nearbyreadable(player)
+            or Gamemap.Fluteart.Nearbyreadable(player)
+            or Gamemap.Celloart.Nearbyreadable(player)
+            or Gamemap.Harpart.Nearbyreadable(player)
+            or Gamemap.Violinart.Nearbyreadable(player)
+        )
         chest = Nearbychest(chests, player)
         drop = Nearbychest(Bossdrops, player)
         feature = Gamemap.settlements.nearby(player)
         Storytarget = Gamemap.story.target(player)
         if Messagetimer <= 0 and Storytarget:
-            hint = Smallfont.render(f"{Keyname(KEYS['Interact'])}   {Storytarget[0]}", True, GOLD)
+            hint = Smallfont.render(
+                f"{Keyname(KEYS['Interact'])}   {Storytarget[0]}", True, GOLD
+            )
             screen.blit(hint, hint.get_rect(midbottom=(WIDTH // 2, HEIGHT - 18)))
         elif Messagetimer <= 0 and feature:
-            hint = Smallfont.render(f"{Keyname(KEYS['Interact'])}   {feature[1]}", True, GOLD)
+            hint = Smallfont.render(
+                f"{Keyname(KEYS['Interact'])}   {feature[1]}", True, GOLD
+            )
             screen.blit(hint, hint.get_rect(midbottom=(WIDTH // 2, HEIGHT - 18)))
         elif Messagetimer <= 0 and drop:
-            hint = Smallfont.render(f"{Keyname(KEYS['Interact'])}   Pick up {drop.item}", True, GOLD)
+            hint = Smallfont.render(
+                f"{Keyname(KEYS['Interact'])}   Pick up {drop.item}", True, GOLD
+            )
             screen.blit(hint, hint.get_rect(midbottom=(WIDTH // 2, HEIGHT - 18)))
         elif Messagetimer <= 0 and chest and not chest.Isopen:
-            hint = Smallfont.render(f"{Keyname(KEYS['Interact'])}   Open chest", True, GOLD)
+            hint = Smallfont.render(
+                f"{Keyname(KEYS['Interact'])}   Open chest", True, GOLD
+            )
             screen.blit(hint, hint.get_rect(midbottom=(WIDTH // 2, HEIGHT - 18)))
         elif Messagetimer <= 0 and readable:
-            prompt = Smallfont.render(f"{Keyname(KEYS['Interact'])}   {readable[0]}", True, (241, 213, 157))
+            prompt = Smallfont.render(
+                f"{Keyname(KEYS['Interact'])}   {readable[0]}", True, (241, 213, 157)
+            )
             screen.blit(prompt, prompt.get_rect(midbottom=(WIDTH // 2, HEIGHT - 18)))
 
         if Messagetimer > 0:
             Messagetext = Smallfont.render(message, True, (235, 242, 250))
-            Messagebox = Messagetext.get_rect(midbottom=(WIDTH // 2, HEIGHT - 18)).inflate(24, 14)
+            Messagebox = Messagetext.get_rect(
+                midbottom=(WIDTH // 2, HEIGHT - 18)
+            ).inflate(24, 14)
             pg.draw.rect(screen, (20, 24, 34), Messagebox)
             screen.blit(Messagetext, Messagetext.get_rect(center=Messagebox.center))
 
@@ -481,12 +643,20 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
             panel.center = (WIDTH // 2, HEIGHT // 2)
             pg.draw.rect(screen, (17, 21, 33), panel)
             pg.draw.rect(screen, Bossprompt.metal, panel, 2)
-            title = font.render(f"Challenge {Bossprompt.Bossname}?", True, (244, 234, 221))
+            title = font.render(
+                f"Challenge {Bossprompt.Bossname}?", True, (244, 234, 221)
+            )
             line = Smallfont.render(Bossprompt.challenge, True, (218, 222, 235))
-            controls = Smallfont.render("Enter / Y   Open the door       Esc / N   Step away", True, Bossprompt.metal)
+            controls = Smallfont.render(
+                "Enter / Y   Open the door       Esc / N   Step away",
+                True,
+                Bossprompt.metal,
+            )
             screen.blit(title, title.get_rect(midtop=(panel.centerx, panel.y + 20)))
             screen.blit(line, line.get_rect(midtop=(panel.centerx, panel.y + 60)))
-            screen.blit(controls, controls.get_rect(midtop=(panel.centerx, panel.y + 108)))
+            screen.blit(
+                controls, controls.get_rect(midtop=(panel.centerx, panel.y + 108))
+            )
         elif not Showmap and not Showcoordinates and Messagetimer <= 0:
             action = Gamemap.Arenaart.Nearbyaction(player)
             if action:
@@ -519,7 +689,9 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
 
         if Showtestmap:
             point = Pickposition(pg.mouse.get_pos(), Displayframe, camera)
-            Testmap.render(screen, font, Smallfont, player, point[:2] if point else None)
+            Testmap.render(
+                screen, font, Smallfont, player, point[:2] if point else None
+            )
 
         if Showinventory:
             Drawinventory(screen, inventory, Inventorycategory, Selecteditem, player)
@@ -537,11 +709,16 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
 Loadsettings()
 while True:
     display = pg.display.get_surface()
-    scale = min(display.get_width()/WIDTH, display.get_height()/HEIGHT)
-    Displayframe.size = (round(WIDTH*scale), round(HEIGHT*scale))
+    scale = min(display.get_width() / WIDTH, display.get_height() / HEIGHT)
+    Displayframe.size = (round(WIDTH * scale), round(HEIGHT * scale))
     Displayframe.center = display.get_rect().center
     menu = Menus(display, screen, Displayframe)
-    choice = menu.choose("Melody of the Mist", ["New Game", "Game Saves", "General Settings", "Quit"], "A tale of six fragments and a forgotten song.", True)
+    choice = menu.choose(
+        "Melody of the Mist",
+        ["New Game", "Game Saves", "General Settings", "Quit"],
+        "A tale of six fragments and a forgotten song.",
+        True,
+    )
     if choice is None or choice == 3:
         break
     if choice == 2:
@@ -552,7 +729,9 @@ while True:
     saved = None
     if choice == 1:
         saves = slots()
-        selected = menu.choose("Game Saves", Slotlabels(saves)+["Back"], "Choose a saved playthrough.")
+        selected = menu.choose(
+            "Game Saves", Slotlabels(saves) + ["Back"], "Choose a saved playthrough."
+        )
         if selected is None or selected == 3:
             continue
         saved = saves[selected]
@@ -566,28 +745,54 @@ while True:
             break
         if chosen is None:
             continue
-        character = menu.choose("Character Selection", ["Male", "Female"], "Choose a character.")
+        character = menu.choose(
+            "Character Selection", ["Male", "Female"], "Choose a character."
+        )
         if character is None:
             continue
         fragments = ["Piano", "Guitar", "Flute", "Harp", "Cello", "Violin"]
-        fragment = menu.choose("Fragment Selection", fragments, "Choose the instrument your character is attuned to.")
+        fragment = menu.choose(
+            "Fragment Selection",
+            fragments,
+            "Choose the instrument your character is attuned to.",
+        )
         if fragment is None:
             continue
-        weapons = ["Ivory Blade", "Ivory Knife", "Ivory Maul", "Ivory Focus", "Ivory Bow"]
-        weapon = menu.choose("Starting Weapon", ["Class default"]+weapons)
+        weapons = [
+            "Ivory Blade",
+            "Ivory Knife",
+            "Ivory Maul",
+            "Ivory Focus",
+            "Ivory Bow",
+        ]
+        weapon = menu.choose("Starting Weapon", ["Class default"] + weapons)
         if weapon is None:
             continue
-        start = menu.choose("Begin the Journey", ["Tutorial", "Start Game"], "Start in the Traveller's Passage or skip to Lantern Shelter.")
+        start = menu.choose(
+            "Begin the Journey",
+            ["Tutorial", "Start Game"],
+            "Start in the Traveller's Passage or skip to Lantern Shelter.",
+        )
         if start is None:
             continue
         if not Playprologue(display, screen, Displayframe):
             break
-        profile = {"class":chosen, "character":("Male", "Female")[character], "fragment":fragments[fragment], "starter":weapons[weapon-1] if weapon else None, "tutorial":start==0}
+        profile = {
+            "class": chosen,
+            "character": ("Male", "Female")[character],
+            "fragment": fragments[fragment],
+            "starter": weapons[weapon - 1] if weapon else None,
+            "tutorial": start == 0,
+        }
     try:
         if not Playrun(display, screen, Displayframe, profile, saved):
             break
     except (KeyError, ValueError, TypeError) as error:
         if not saved:
             raise
-        menu.choose("Save could not be loaded", ["Back"], "The save is incomplete or from a different build.")
+        menu.choose(
+            "Save could not be loaded",
+            ["Back"],
+            "The save is incomplete or from a different build.",
+        )
 pg.quit()

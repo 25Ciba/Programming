@@ -8,7 +8,9 @@ class TestMap:
 
         self.Gamemap = Gamemap
         self.area = pg.Rect(58, 94, 640, 640)
-        self.scale = min((self.area.width - 20) / Worldwidth, (self.area.height - 20) / Worldheight)
+        self.scale = min(
+            (self.area.width - 20) / Worldwidth, (self.area.height - 20) / Worldheight
+        )
         self.Originx = self.area.centerx - Worldwidth * self.scale / 2
         self.Originy = self.area.centery - Worldheight * self.scale / 2
         self.targets = []
@@ -21,7 +23,14 @@ class TestMap:
             if enemy.Directionalmob:
                 self.targets.append((enemy.name, enemy.home, False))
             else:
-                door = next((door for door in Gamemap.Arenaart.doors if door.Bossname == enemy.name), None)
+                door = next(
+                    (
+                        door
+                        for door in Gamemap.Arenaart.doors
+                        if door.Bossname == enemy.name
+                    ),
+                    None,
+                )
                 if door:
                     if door.vertical:
                         x = door.x - 120 * door.inside
@@ -40,7 +49,9 @@ class TestMap:
 
     def Mappoint(self, x, y):
 
-        return round(self.Originx + x * self.scale), round(self.Originy + y * self.scale)
+        return round(self.Originx + x * self.scale), round(
+            self.Originy + y * self.scale
+        )
 
     def destination(self, point, player):
 
@@ -57,11 +68,23 @@ class TestMap:
 
         x, y = position
         for radius in range(start, start + 145, 24):
-            for dx, dy in [(0, 1), (1, 0), (-1, 0), (0, -1), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7)]:
+            for dx, dy in [
+                (0, 1),
+                (1, 0),
+                (-1, 0),
+                (0, -1),
+                (0.7, 0.7),
+                (-0.7, 0.7),
+                (0.7, -0.7),
+                (-0.7, -0.7),
+            ]:
                 px, py = round(x + radius * dx), round(y + radius * dy)
                 if not self.Gamemap.Canmovecircle(px, py, player.size):
                     continue
-                if any(enemy.Currenthp > 0 and enemy.Blocksplayer(px, py, player.size) for enemy in player.enemies):
+                if any(
+                    enemy.Currenthp > 0 and enemy.Blocksplayer(px, py, player.size)
+                    for enemy in player.enemies
+                ):
                     continue
                 return px, py
         return None
@@ -71,10 +94,14 @@ class TestMap:
         screen.fill((10, 13, 23))
         panel(screen, pg.Rect(38, 34, 1124, 730))
         screen.blit(Titlefont.render("ENCOUNTER TEST MAP", True, TEXT), (58, 53))
-        hint = font.render("Click the map or choose an encounter  |  F4 or Esc to close", True, GOLD)
+        hint = font.render(
+            "Click the map or choose an encounter  |  F4 or Esc to close", True, GOLD
+        )
         screen.blit(hint, hint.get_rect(topright=(1134, 58)))
         screen.blit(font.render("F8   Test the finale", True, GOLD), (724, 738))
-        Paintmap(screen, self.Gamemap, self.area, self.Originx, self.Originy, self.scale)
+        Paintmap(
+            screen, self.Gamemap, self.area, self.Originx, self.Originy, self.scale
+        )
         for index, (name, (x, y), boss) in enumerate(self.targets):
             row = self.row(index)
             hovered = mouse is not None and row.collidepoint(mouse)
