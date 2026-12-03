@@ -25,3 +25,7 @@ def Bubble_Sort_While_AND_For_Loops(items):
                 items[index + 1] = temp
                 swapped = True
         pass_num = pass_num + 1
+
+Cards = [1,6,7,9,2,4,5,8]
+
+Bubble_Sort_While_AND_For_Loops(Cards)
