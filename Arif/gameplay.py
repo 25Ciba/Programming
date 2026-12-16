@@ -1,5 +1,11 @@
-import pygame as pg
+# smooth movement
+
+# imports
+#import sys
+#sys.path.insert(0, r"H:\pyuser\Python315\site-packages")
+import pygame as pg 
 import sys
+import math
 
 pg.init()
 
@@ -10,8 +16,10 @@ GROUND_Y = 522
 win = pg.display.set_mode((WIDTH, HEIGHT))
 pg.display.set_caption(TITLE)
 clock = pg.time.Clock()
+pg.font.init()
+font = pg.font.SysFont(None, 36)
 
-background = pg.image.load("Arif/backgroundgameplay2.png.jpg")
+background = pg.image.load('Images/backgroundgameplay2.png.jpg')
 background = pg.transform.scale(background, (WIDTH, HEIGHT))
 
 
@@ -35,6 +43,7 @@ class Player:
         self.attacking = 0
         self.attack_cooldown = 0
         self.player_pos = pg.Vector2(x, y)
+        self.has_hit = False
 
     ###
 
@@ -48,11 +57,19 @@ class Player:
         keys = pg.key.get_pressed()
 
         self.velX = 0
+        
+        if keys[pg.K_SPACE] and self.attack_cooldown <= 0:
+            self.attacking = 15
+            self.attack_cooldown = 30
+            self.has_hit = False
+
 
         if keys[pg.K_LEFT] or keys[pg.K_a]:
             self.velX = -self.speed
+            self.facing = -1
         if keys[pg.K_RIGHT] or keys[pg.K_d]:
             self.velX = self.speed
+            self.facing = 1
 
         if keys[pg.K_UP] or keys[pg.K_w]:
             if self.on_ground:
@@ -63,6 +80,19 @@ class Player:
             self.facing = 1
         elif self.velX < 0:
             self.facing = -1
+
+    # attacking
+
+
+    def get_attack_rect(self):
+        if self.attacking > 0:
+            if self.facing == 1:
+                return pg.Rect(self.rect.right, self.rect.y, 40, 32)
+            else:
+                return pg.Rect(self.rect.left - 40, self.rect.y, 40, 32) 
+        return None
+
+        
 
     #
 
@@ -94,6 +124,38 @@ class Player:
             return pg.Rect(self.rect.right, self.rect.y, 40, 32)
         return pg.Rect(self.rect.left - 40, self.rect.y, 40, 32)
 
+    
+    def draw_slash(self, win, camera_x):
+        if self.attacking <= 0:
+            return
+
+        # 0 -> 1 over the attack (15 = attack length)
+        progress = 1 - self.attacking / 15      
+        cx = self.rect.centerx - camera_x
+        cy = self.rect.centery
+
+        # degrees
+        start = -70       
+        # sweep grows as the attack plays out
+        end = start + 140 * progress             
+        outer = 50
+        steps = 12
+
+        outer_pts, inner_pts = [], []
+        for i in range(steps + 1):
+
+            angle = math.radians(start + (end - start) * i / steps)
+            dx, dy = math.cos(angle), -math.sin(angle)
+            if self.facing == -1:                # mirror when facing left
+                dx = -dx
+            thickness = 16 * math.sin(math.pi * i / steps)   # thin at the tips, thick in the middle
+            outer_pts.append((cx + dx * outer, cy + dy * outer))
+            inner_pts.append((cx + dx * (outer - thickness), cy + dy * (outer - thickness)))
+
+
+
+        pg.draw.polygon(win, (255, 255, 255), outer_pts + inner_pts[::-1])        
+
 #=================
 
 class Enemy:
@@ -109,6 +171,7 @@ class Enemy:
         self.rect = pg.Rect(x, y, 32, 32)
         self.health = 3
         self.hurt = 0
+        self.alive = True
 
     ###
 
@@ -150,10 +213,13 @@ while running:
     # Instantiating the objects
     player.Keybinds(dt)
     player.update(dt)
-    enemy.update(player)
+    if enemy.alive:
+        enemy.update(player)
+
+    #enemy.update(player)
 
     # Player collision + health + attack things
-    if player.rect.colliderect(enemy.rect) and player.invincible == 0:
+    if enemy.alive and player.rect.colliderect(enemy.rect) and player.invincible == 0:
         player.health -= 1
         player.invincible = 60
         print("health:", player.health)
@@ -169,6 +235,13 @@ while running:
     if player.attack_cooldown > 0:
         player.attack_cooldown -= 1
 
+    atk = player.get_attack_rect()
+    if atk and atk.colliderect(enemy.rect):
+        enemy.health -= 1
+        player.has_hit = True    
+    if enemy.health <= 0:
+        enemy.alive = False    
+
     # Camera Things
     camera_x = int(player.x) - WIDTH // 2 + 16
     if camera_x < 0:
@@ -181,7 +254,12 @@ while running:
 
     # Render player and enemy
     player.draw(win, camera_x)
-    enemy.draw(win, camera_x)
+    if enemy.alive:
+        enemy.draw(win, camera_x)
+    atk = player.get_attack_rect()
+    if atk:
+       player.draw_slash(win, camera_x)
+
 
     #Draw Health bar
     for i in range(player.health):
