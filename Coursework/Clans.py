@@ -5,28 +5,14 @@ from Items import CLASSES, equip
 from RogueArt import DIRECTIONS, Colourrobe
 from FamiliarArt import FamiliarArt
 
+#Derin you need to be here dude
+
 # HP, mana, speed, defence, starter weapon, starter shield, robe, three passives.
 CLAN = {
-    "Mage": (
-        85,
-        150,
-        490,
-        32,
-        "Ivory Focus",
-        "Ivory Ward",
-        (101, 156, 225),
-        ("Deep mana pool", "Quick mana recovery", "Elemental skill damage"),
-    ),
-    "Tank": (
-        155,
-        80,
-        420,
-        83,
-        "Ivory Maul",
-        "Ivory Tower",
-        (172, 133, 82),
-        ("Heavy defence", "Extra health", "Stronger guard"),
-    ),
+    "Mage": (85, 150, 490, 32, "Ivory Focus", "Ivory Ward", (101, 156, 225), ("Deep mana pool", "Quick mana recovery", "Elemental skill damage")),
+
+    "Tank": (155, 80, 420, 83, "Ivory Maul", "Ivory Tower", (172, 133, 82), ("Heavy defence", "Extra health", "Stronger guard")),
+
     "Fighter": (
         120,
         95,

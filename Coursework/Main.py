@@ -1,18 +1,6 @@
 import pygame as pg
 from TestMap import TestMap
-from Loot import (
-    BossDrop,
-    CATEGORIES,
-    VISIBLEITEMS,
-    Categorytab,
-    Drawhandhud,
-    Drawinventory,
-    Inventorybox,
-    Inventoryitems,
-    Itemrow,
-    Makechests,
-    Nearbychest,
-)
+from Loot import (BossDrop, CATEGORIES, VISIBLEITEMS, Categorytab, Drawhandhud, Drawinventory, Inventorybox, Inventoryitems, Itemrow, Makechests, Nearbychest)
 from Items import ITEMS, drink, equip
 from Menus import Menus, KEYS, Keyname, Loadsettings, matches
 from Saves import RunStats, slots, Slotlabels, Saverun, Restorerun

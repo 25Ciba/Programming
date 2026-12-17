@@ -280,16 +280,9 @@ class ArenaArt:
     def __init__(self, rooms, Imagefolder):
 
         folder = Imagefolder / "ArenaRelics"
-        self.doors = [
-            ArenaDoor(name, x, y, vertical, inside, folder)
-            for name, x, y, vertical, inside in ARENADOORS
-        ]
+        self.doors = [ArenaDoor(name, x, y, vertical, inside, folder) for name, x, y, vertical, inside in ARENADOORS]
         self.relics = [door.relic for door in self.doors]
-        self.rooms = [
-            (name, rect)
-            for name, region, rect in rooms
-            if any(name == arena for arena, _, _ in PALETTES)
-        ]
+        self.rooms = [(name, rect) for name, region, rect in rooms if any(name == arena for arena, _, _ in PALETTES)]
         self.partitions = []
         for x, y, Offsetx, Offsety, width, height in PARTITIONS:
             for side in (-1, 1):

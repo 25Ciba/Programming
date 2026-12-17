@@ -86,17 +86,9 @@ class CelloArt(GuitarArt):
     def __init__(self, Imagefolder, Ruinsart):
 
         folder = Imagefolder / "CelloCatacombs"
-        tile = pg.transform.scale(
-            pg.image.load(folder / "Flagstones.png").convert(), (256, 256)
-        )
+        tile = pg.transform.scale(pg.image.load(folder / "Flagstones.png").convert(), (256, 256))
         self.floors = [("", tile)]
-        for name, tint in [
-            ("Silt Court", (235, 220, 193)),
-            ("Bow Landing", (218, 195, 173)),
-            ("Side Crypt", (204, 182, 171)),
-            ("Cello Amphitheatre", (228, 198, 178)),
-            ("Rosin Gallery", (244, 216, 179)),
-        ]:
+        for name, tint in [("Silt Court", (235, 220, 193)), ("Bow Landing", (218, 195, 173)), ("Side Crypt", (204, 182, 171)), ("Cello Amphitheatre", (228, 198, 178)), ("Rosin Gallery", (244, 216, 179)),]:
             floor = tile.copy()
             floor.fill(tint, special_flags=pg.BLEND_RGB_MULT)
             self.floors.append((name, floor))
@@ -111,10 +103,7 @@ class CelloArt(GuitarArt):
         for radius in range(88, 0, -3):
             alpha = round(38 * (1 - radius / 90) ** 2)
             pg.draw.circle(self.Lanternglow, (220, 137, 77, alpha), (90, 90), radius)
-        self.sprites = [
-            pg.image.load(folder / f"{name}.png").convert_alpha()
-            for name in ("Cello", "Column", "Brazier")
-        ]
+        self.sprites = [pg.image.load(folder / f"{name}.png").convert_alpha() for name in ("Cello", "Column", "Brazier")]
         self.props = []
         self.bases = []
         self.lanterns = []
@@ -152,30 +141,14 @@ class CelloArt(GuitarArt):
         x, y = camera.apply(CELLOARENAX, CELLOARENAY)
         if view.colliderect((x - 475, y - 360, 950, 720)):
             for i in range(4):
-                pg.draw.ellipse(
-                    screen,
-                    (130, 91, 76),
-                    (x - 448 + 11 * i, y - 305 + 11 * i, 896 - 22 * i, 610 - 22 * i),
-                    2,
-                )
+                pg.draw.ellipse(screen, (130, 91, 76), (x - 448 + 11 * i, y - 305 + 11 * i, 896 - 22 * i, 610 - 22 * i), 2)
             for i in range(16):
                 angle = math.tau * i / 16
                 px = round(x + math.cos(angle) * 410)
                 py = round(y + math.sin(angle) * 272)
-                pg.draw.polygon(
-                    screen,
-                    (177, 129, 92),
-                    [(px, py - 7), (px + 5, py), (px, py + 7), (px - 5, py)],
-                )
+                pg.draw.polygon(screen, (177, 129, 92), [(px, py - 7), (px + 5, py), (px, py + 7), (px - 5, py)])
             for i in range(3):
-                pg.draw.arc(
-                    screen,
-                    (156, 109, 89),
-                    (x - 175 + i * 85, y - 115 + i * 30, 190, 130),
-                    0.1,
-                    4.2,
-                    3,
-                )
+                pg.draw.arc(screen, (156, 109, 89), (x - 175 + i * 85, y - 115 + i * 30, 190, 130), 0.1, 4.2, 3)
         for x, y in self.lanterns:
             px, py = camera.apply(x, y)
             if view.colliderect((px - 90, py - 90, 180, 180)):
@@ -187,16 +160,7 @@ class CelloArt(GuitarArt):
                 pg.draw.rect(screen, (148, 112, 92), (px - 2, py - 3, 4, 6))
         for x, y, label, message in CELLONOTES:
             px, py = camera.apply(x, y)
-            pg.draw.polygon(
-                screen,
-                (91, 65, 60),
-                [
-                    (px - 13, py - 6),
-                    (px + 11, py - 9),
-                    (px + 15, py + 4),
-                    (px - 9, py + 8),
-                ],
-            )
+            pg.draw.polygon(screen, (91, 65, 60), [(px - 13, py - 6), (px + 11, py - 9), (px + 15, py + 4), (px - 9, py + 8)])
             pg.draw.line(screen, (183, 143, 107), (px - 8, py - 4), (px + 9, py - 6), 2)
         now = pg.time.get_ticks()
         for i in range(26):
