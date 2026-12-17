@@ -24,20 +24,10 @@ class PianoNote(Projectile):
         for distance, size in [(25, 3), (15, 5), (8, 6)]:
             px = round(x - self.direction.x * distance)
             py = round(y - self.direction.y * distance)
-            pg.draw.rect(
-                self.screen,
-                (70, 149, 189),
-                (px - size // 2, py - size // 2, size, size),
-            )
+            pg.draw.rect(self.screen, (70, 149, 189), (px - size // 2, py - size // 2, size, size),)
         pg.draw.ellipse(self.screen, (89, 182, 211), (x - 9, y - 5, 16, 12))
         pg.draw.ellipse(self.screen, (214, 250, 251), (x - 6, y - 3, 11, 7))
-        pg.draw.lines(
-            self.screen,
-            (214, 250, 251),
-            False,
-            [(x + 4, y + 1), (x + 4, y - 12), (x + 11, y - 8)],
-            3,
-        )
+        pg.draw.lines(self.screen, (214, 250, 251), False, [(x + 4, y + 1), (x + 4, y - 12), (x + 11, y - 8)], 3)
 
 
 class PianoBoss(Enemy):
@@ -49,14 +39,8 @@ class PianoBoss(Enemy):
 
     def __init__(self, screen, player, Gamemap):
 
-        super().__init__(
-            screen,
-            self.instrument,
-            player,
-            Gamemap,
-            f"{self.instrument} Ultra Boss",
-            self.Homeposition,
-        )
+        super().__init__(screen, self.instrument, player, Gamemap, f"{self.instrument} Ultra Boss", self.Homeposition)
+
         self.pattern = 0
         self.chord = []
         self.lanes = []
@@ -89,9 +73,7 @@ class PianoBoss(Enemy):
         if self.Currenthp <= 0:
             self.Deathtime += dt
             return
-        if not self.Gamemap.Locationname(self.player.x, self.player.y).endswith(
-            self.Arenaroom
-        ):
+        if not self.Gamemap.Locationname(self.player.x, self.player.y).endswith(self.Arenaroom):
             self.engaged = False
             self.windup = 0
             self.Attackanimationtime = 0
@@ -106,12 +88,7 @@ class PianoBoss(Enemy):
         if not self.engaged:
             self.engaged = True
             self.recovery = 0.8
-        if self.instrument in (
-            "Piano",
-            "Flute",
-            "Harp",
-            "Violin",
-        ) and self.Updateteleport(dt):
+        if self.instrument in ("Piano", "Flute", "Harp", "Violin") and self.Updateteleport(dt):
             return
         self.Updateprojectiles(dt)
         self.Updatefloorattacks(dt)
@@ -167,10 +144,7 @@ class PianoBoss(Enemy):
 
         thresholds = (0.75, 0.50, 0.25)
         if self.Teleporttime == 0:
-            if (
-                self.Teleportindex == len(thresholds)
-                or self.Currenthp > self.Maxhp * thresholds[self.Teleportindex]
-            ):
+            if (self.Teleportindex == len(thresholds) or self.Currenthp > self.Maxhp * thresholds[self.Teleportindex]):
                 return False
             target = self.Teleportanchor()
             if target is None:
@@ -188,13 +162,7 @@ class PianoBoss(Enemy):
         self.Teleporttime = max(0, self.Teleporttime - dt)
         if previous > 0.50 >= self.Teleporttime:
             x, y = self.Teleporttarget
-            if (
-                not self.Canstep(x, y)
-                or self.Bodyoverlap(
-                    self.player.x, self.player.y, self.player.size, x, y
-                )
-                > 0
-            ):
+            if (not self.Canstep(x, y) or self.Bodyoverlap(self.player.x, self.player.y, self.player.size, x, y) > 0):
                 target = self.Teleportanchor()
                 if target is None:
                     self.Teleporttime = 0
@@ -252,19 +220,10 @@ class PianoBoss(Enemy):
         else:
             self.recovery = 1.0
         if self.pattern == 0:
-            if any(
-                point.distance_to((self.player.x, self.player.y))
-                <= 110 + self.player.size
-                for point in self.chord
-            ):
+            if any(point.distance_to((self.player.x, self.player.y)) <= 110 + self.player.size for point in self.chord):
                 self.player.Takedamage(self.attack)
         elif self.pattern == 1:
-            if any(
-                lane.inflate(self.player.size * 2, self.player.size * 2).collidepoint(
-                    self.player.x, self.player.y
-                )
-                for lane in self.lanes
-            ):
+            if any(lane.inflate(self.player.size * 2, self.player.size * 2).collidepoint(self.player.x, self.player.y) for lane in self.lanes):
                 self.player.Takedamage(self.attack + 7)
         elif self.pattern == 2:
             self.volley = [-30, -15, 0, 15, 30]
@@ -297,12 +256,7 @@ class PianoBoss(Enemy):
             self.wave += speed * dt
             Inwidth = abs(self.player.x - ARENAX) <= 720
             Ingap = abs(self.player.x - self.Wavegap) <= 95 - self.player.size
-            if (
-                Inwidth
-                and not Ingap
-                and not self.Wavehit
-                and abs(self.player.y - self.wave) <= self.player.size + 15
-            ):
+            if (Inwidth and not Ingap and not self.Wavehit and abs(self.player.y - self.wave) <= self.player.size + 15):
                 self.player.Takedamage(self.attack + 3)
                 self.Wavehit = True
             if self.wave >= ARENAY + 425:
@@ -316,13 +270,7 @@ class PianoBoss(Enemy):
             for point, remaining in self.echoes:
                 x, y = camera.apply(point.x, point.y)
                 pg.draw.circle(self.screen, (114, 169, 226), (x, y), 68, 2)
-                pg.draw.circle(
-                    self.screen,
-                    (207, 241, 249),
-                    (x, y),
-                    max(4, round(remaining * 55)),
-                    3,
-                )
+                pg.draw.circle(self.screen, (207, 241, 249), (x, y), max(4, round(remaining * 55)), 3)
             if self.wave is not None:
                 self.Drawwave(camera, self.wave, (162, 229, 248))
             if self.encore > 0:
