@@ -654,9 +654,7 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
             )
             screen.blit(title, title.get_rect(midtop=(panel.centerx, panel.y + 20)))
             screen.blit(line, line.get_rect(midtop=(panel.centerx, panel.y + 60)))
-            screen.blit(
-                controls, controls.get_rect(midtop=(panel.centerx, panel.y + 108))
-            )
+            screen.blit(controls, controls.get_rect(midtop=(panel.centerx, panel.y + 108)))
         elif not Showmap and not Showcoordinates and Messagetimer <= 0:
             action = Gamemap.Arenaart.Nearbyaction(player)
             if action:
@@ -689,9 +687,7 @@ def Playrun(display, screen, Displayframe, profile, saved=None):
 
         if Showtestmap:
             point = Pickposition(pg.mouse.get_pos(), Displayframe, camera)
-            Testmap.render(
-                screen, font, Smallfont, player, point[:2] if point else None
-            )
+            Testmap.render(screen, font, Smallfont, player, point[:2] if point else None)
 
         if Showinventory:
             Drawinventory(screen, inventory, Inventorycategory, Selecteditem, player)
@@ -713,12 +709,7 @@ while True:
     Displayframe.size = (round(WIDTH * scale), round(HEIGHT * scale))
     Displayframe.center = display.get_rect().center
     menu = Menus(display, screen, Displayframe)
-    choice = menu.choose(
-        "Melody of the Mist",
-        ["New Game", "Game Saves", "General Settings", "Quit"],
-        "A tale of six fragments and a forgotten song.",
-        True,
-    )
+    choice = menu.choose("Melody of the Mist", ["New Game", "Game Saves", "General Settings", "Quit"], "A tale of six fragments and a forgotten song.", True,)
     if choice is None or choice == 3:
         break
     if choice == 2:
@@ -729,9 +720,7 @@ while True:
     saved = None
     if choice == 1:
         saves = slots()
-        selected = menu.choose(
-            "Game Saves", Slotlabels(saves) + ["Back"], "Choose a saved playthrough."
-        )
+        selected = menu.choose("Game Saves", Slotlabels(saves) + ["Back"], "Choose a saved playthrough.")
         if selected is None or selected == 3:
             continue
         saved = saves[selected]
@@ -745,17 +734,11 @@ while True:
             break
         if chosen is None:
             continue
-        character = menu.choose(
-            "Character Selection", ["Male", "Female"], "Choose a character."
-        )
+        character = menu.choose("Character Selection", ["Male", "Female"], "Choose a character.")
         if character is None:
             continue
         fragments = ["Piano", "Guitar", "Flute", "Harp", "Cello", "Violin"]
-        fragment = menu.choose(
-            "Fragment Selection",
-            fragments,
-            "Choose the instrument your character is attuned to.",
-        )
+        fragment = menu.choose("Fragment Selection", fragments, "Choose the instrument your character is attuned to.",)
         if fragment is None:
             continue
         weapons = [
@@ -768,11 +751,7 @@ while True:
         weapon = menu.choose("Starting Weapon", ["Class default"] + weapons)
         if weapon is None:
             continue
-        start = menu.choose(
-            "Begin the Journey",
-            ["Tutorial", "Start Game"],
-            "Start in the Traveller's Passage or skip to Lantern Shelter.",
-        )
+        start = menu.choose("Begin the Journey", ["Tutorial", "Start Game"], "Start in the Traveller's Passage or skip to Lantern Shelter.",)
         if start is None:
             continue
         if not Playprologue(display, screen, Displayframe):
@@ -790,9 +769,5 @@ while True:
     except (KeyError, ValueError, TypeError) as error:
         if not saved:
             raise
-        menu.choose(
-            "Save could not be loaded",
-            ["Back"],
-            "The save is incomplete or from a different build.",
-        )
+        menu.choose("Save could not be loaded", ["Back"], "The save is incomplete or from a different build.",)
 pg.quit()
